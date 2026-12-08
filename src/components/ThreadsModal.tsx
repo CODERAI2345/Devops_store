@@ -100,18 +100,18 @@ export function ThreadsModal({
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/75 backdrop-blur-md animate-in fade-in duration-300"
+        className="absolute inset-0 bg-[#0E1F18]/65 backdrop-blur-md animate-in fade-in duration-300"
         onClick={onClose}
       />
 
       {/* FLOATING MOBILE CLOSE BUTTON - GUARANTEED ACCESSIBLE ON EVERY MOBILE SCREEN */}
       <button
         onClick={onClose}
-        className="sm:hidden absolute top-3 right-3 z-50 w-11 h-11 rounded-full bg-black/80 hover:bg-black text-white border border-white/25 flex items-center justify-center shadow-2xl active:scale-90 transition-all cursor-pointer"
+        className="sm:hidden absolute top-3 right-3 z-50 w-11 h-11 rounded-full bg-[#0E1F18] hover:bg-[#0B6B4A] text-[#FFFFFF] border border-[#C9D6CC]/40 flex items-center justify-center shadow-2xl active:scale-90 transition-all cursor-pointer"
         aria-label="Close popup"
         title="Close modal"
       >
-        <X className="w-6 h-6 text-white" strokeWidth={2.5} />
+        <X className="w-6 h-6 text-[#FFFFFF]" strokeWidth={2.5} />
       </button>
 
       {/* Floating Desktop Prev/Next Post Buttons */}
@@ -121,7 +121,7 @@ export function ThreadsModal({
             e.stopPropagation();
             onPrev();
           }}
-          className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 items-center justify-center text-white backdrop-blur-md transition-all shadow-xl hover:scale-110 active:scale-95"
+          className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#FFFFFF] hover:bg-[#E4ECE5] border border-[#C9D6CC] items-center justify-center text-[#0E1F18] backdrop-blur-md transition-all shadow-xl hover:scale-110 active:scale-95"
           title="Previous Threads Post"
         >
           <ChevronLeft className="w-6 h-6" />
@@ -134,7 +134,7 @@ export function ThreadsModal({
             e.stopPropagation();
             onNext();
           }}
-          className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 items-center justify-center text-white backdrop-blur-md transition-all shadow-xl hover:scale-110 active:scale-95"
+          className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#FFFFFF] hover:bg-[#E4ECE5] border border-[#C9D6CC] items-center justify-center text-[#0E1F18] backdrop-blur-md transition-all shadow-xl hover:scale-110 active:scale-95"
           title="Next Threads Post"
         >
           <ChevronRight className="w-6 h-6" />
@@ -146,36 +146,36 @@ export function ThreadsModal({
         role="dialog"
         aria-modal="true"
         aria-label={item.title || "Threads Post"}
-        className="relative w-full max-w-[480px] max-h-[92vh] bg-[#070913] border border-white/15 rounded-2xl shadow-2xl flex flex-col animate-in zoom-in-95 duration-300 z-10 overflow-hidden"
+        className="relative w-full max-w-[480px] max-h-[92vh] bg-[#FFFFFF] text-[#0E1F18] border border-[#C9D6CC] rounded-2xl shadow-2xl flex flex-col animate-in zoom-in-95 duration-300 z-10 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Swipe-Down Handle */}
         <div 
-          className="w-full pt-2 pb-1 flex justify-center items-center bg-white/[0.03] cursor-grab active:cursor-grabbing sm:hidden"
+          className="w-full pt-2 pb-1 flex justify-center items-center bg-[#F3F6F1] cursor-grab active:cursor-grabbing sm:hidden"
           onClick={onClose}
         >
-          <div className="w-12 h-1.5 rounded-full bg-white/30" />
+          <div className="w-12 h-1.5 rounded-full bg-[#C9D6CC]" />
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-white/10 shrink-0 bg-[#0f1220]/90 backdrop-blur-md z-20 gap-2">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#C9D6CC] shrink-0 bg-[#F3F6F1] backdrop-blur-md z-20 gap-2">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-8 h-8 rounded-full bg-violet-500/20 flex items-center justify-center font-bold text-sm text-white border border-violet-500/40 shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#0E1F18] flex items-center justify-center font-bold text-sm text-[#A3F069] border border-[#0B6B4A]/30 shrink-0">
               @
             </div>
             <div className="flex flex-col min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs sm:text-sm font-semibold text-white drop-shadow-md truncate max-w-[120px] sm:max-w-[170px]">
+                <span className="text-xs sm:text-sm font-semibold text-[#0E1F18] truncate max-w-[120px] sm:max-w-[170px]">
                   {item.author || "Threads"}
                 </span>
                 {currentIndex && totalCount ? (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-slate-300 font-mono shrink-0">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#46594F] border border-[#C9D6CC] font-mono shrink-0">
                     {currentIndex}/{totalCount}
                   </span>
                 ) : null}
               </div>
               {item.heading && (
-                <span className="text-[10px] text-emerald-400 font-medium truncate max-w-[130px]">
+                <span className="text-[10px] text-[#0B6B4A] font-medium truncate max-w-[130px]">
                   {item.heading}
                 </span>
               )}
@@ -186,7 +186,7 @@ export function ThreadsModal({
             {/* Mobile Prev / Next Buttons */}
             {onPrev && (
               <button
-                className="sm:hidden w-7 h-7 rounded-full flex items-center justify-center text-white/80 hover:text-white bg-white/5 border border-white/10"
+                className="sm:hidden w-7 h-7 rounded-full flex items-center justify-center text-[#0E1F18] bg-[#FFFFFF] border border-[#C9D6CC]"
                 onClick={onPrev}
                 title="Previous Post"
               >
@@ -195,7 +195,7 @@ export function ThreadsModal({
             )}
             {onNext && (
               <button
-                className="sm:hidden w-7 h-7 rounded-full flex items-center justify-center text-white/80 hover:text-white bg-white/5 border border-white/10"
+                className="sm:hidden w-7 h-7 rounded-full flex items-center justify-center text-[#0E1F18] bg-[#FFFFFF] border border-[#C9D6CC]"
                 onClick={onNext}
                 title="Next Post"
               >
@@ -207,8 +207,8 @@ export function ThreadsModal({
               <button
                 className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-medium transition-colors border flex items-center gap-1 ${
                   showEmbed
-                    ? "bg-violet-600 text-white border-violet-400"
-                    : "bg-white/5 text-white/70 hover:text-white border-white/10"
+                    ? "bg-[#0E1F18] text-[#A3F069] border-[#0E1F18]"
+                    : "bg-[#FFFFFF] text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"
                 }`}
                 onClick={() => setShowEmbed((v) => !v)}
                 title={showEmbed ? "Switch to Media Carousel" : "Switch to Embed View"}
@@ -221,8 +221,8 @@ export function ThreadsModal({
             <button
               className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors border ${
                 item.starred
-                  ? "text-amber-400 bg-amber-400/20 border-amber-400/30 shadow-[0_0_10px_rgba(251,191,36,0.3)]"
-                  : "text-white/70 hover:text-white hover:bg-white/10 border-transparent bg-white/5"
+                  ? "bg-[#A3F069] text-[#0E1F18] border-[#0B6B4A]/30"
+                  : "text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC] bg-[#FFFFFF]"
               }`}
               onClick={onStar}
               title={item.starred ? "Unstar" : "Star"}
@@ -231,43 +231,43 @@ export function ThreadsModal({
             </button>
 
             <button
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors bg-white/5"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] transition-colors bg-[#FFFFFF] border border-[#C9D6CC]"
               onClick={onCopy}
               title="Copy Link"
             >
               <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
 
-            <div className="w-px h-5 bg-white/10 mx-0.5" />
+            <div className="w-px h-5 bg-[#C9D6CC] mx-0.5" />
 
             {/* Standard Header Close Button - Prioritized & Highly Clickable */}
             <button
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all border border-white/20 cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#0E1F18] hover:text-[#FFFFFF] bg-[#E4ECE5] hover:bg-[#0E1F18] transition-all border border-[#C9D6CC] cursor-pointer shrink-0"
               onClick={onClose}
               title="Close modal"
               aria-label="Close"
             >
-              <X className="w-5 h-5 text-white" strokeWidth={2.2} />
+              <X className="w-5 h-5" strokeWidth={2.2} />
             </button>
           </div>
         </div>
 
         {/* Scrollable Modal Content */}
-        <div ref={containerRef} className="flex-1 overflow-y-auto custom-scrollbar bg-transparent">
+        <div ref={containerRef} className="flex-1 overflow-y-auto custom-scrollbar bg-[#FFFFFF]">
           <div className="flex flex-col w-full">
             {/* Media Section: Horizontal Swipeable Carousel or Official Embed */}
             {showEmbed && item.shortcode ? (
-              <div className="w-full min-h-[580px] h-[580px] sm:h-[620px] bg-black/40 relative flex items-center justify-center border-b border-white/10">
+              <div className="w-full min-h-[580px] h-[580px] sm:h-[620px] bg-[#0E1F18] relative flex items-center justify-center border-b border-[#C9D6CC]">
                 <iframe
                   src={`https://www.threads.net/t/${item.shortcode}/embed`}
-                  className="w-full h-full border-0"
+                  className="w-full h-full border-0 bg-[#FFFFFF]"
                   allow="encrypted-media"
                   scrolling="yes"
                   title="Threads Post Embed"
                 />
               </div>
             ) : (
-              <div className="w-full relative bg-black/60 flex items-center justify-center border-b border-white/10 h-[420px] sm:h-[460px] overflow-hidden">
+              <div className="w-full relative bg-[#0E1F18] flex items-center justify-center border-b border-[#C9D6CC] h-[420px] sm:h-[460px] overflow-hidden">
                 <ThreadsMediaCarousel
                   item={item}
                   variant="modal"
@@ -278,24 +278,24 @@ export function ThreadsModal({
             )}
 
             {/* Post Body & Details */}
-            <div className="p-6 flex flex-col gap-4 bg-[#0a0c16]">
+            <div className="p-6 flex flex-col gap-4 bg-[#FFFFFF]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-bold text-white text-xs border border-white/15">
+                  <div className="w-8 h-8 rounded-full bg-[#E4ECE5] flex items-center justify-center font-bold text-[#0E1F18] text-xs border border-[#C9D6CC]">
                     @
                   </div>
                   <div>
-                    <div className="text-white font-bold text-sm">
+                    <div className="text-[#0E1F18] font-bold text-sm">
                       {item.title && item.title !== "Threads Post" ? item.title : (item.author || "Threads User")}
                     </div>
                     {item.date && (
-                      <div className="text-white/40 text-xs">{item.date}</div>
+                      <div className="text-[#46594F] text-xs">{item.date}</div>
                     )}
                   </div>
                 </div>
 
                 {mediaList.length > 1 && (
-                  <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-white/60">
+                  <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#F3F6F1] border border-[#C9D6CC] text-[#46594F]">
                     {mediaList.length} media items
                   </span>
                 )}
@@ -303,11 +303,11 @@ export function ThreadsModal({
 
               {/* Text Description */}
               {cleanDescription ? (
-                <p className="text-base text-white/90 whitespace-pre-wrap leading-relaxed font-light">
+                <p className="text-base text-[#0E1F18] whitespace-pre-wrap leading-relaxed font-normal">
                   {cleanDescription}
                 </p>
               ) : (
-                <p className="text-sm text-white/50 italic">
+                <p className="text-sm text-[#46594F] italic">
                   Thread media post from @{item.author || "threads"}
                 </p>
               )}
@@ -318,7 +318,7 @@ export function ThreadsModal({
                   {item.tags.map((tag: string, i: number) => (
                     <span
                       key={i}
-                      className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-violet-500/10 text-violet-300 border border-violet-500/20"
+                      className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E4ECE5] text-[#0B6B4A] border border-[#C9D6CC]"
                     >
                       #{tag}
                     </span>
@@ -330,10 +330,10 @@ export function ThreadsModal({
         </div>
 
         {/* Footer */}
-        <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-white/10 bg-[#0f1220]/90 backdrop-blur-md flex items-center gap-3 shrink-0 z-20">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-[#C9D6CC] bg-[#F3F6F1] backdrop-blur-md flex items-center gap-3 shrink-0 z-20">
           <button
             onClick={onClose}
-            className="sm:hidden px-3.5 py-3 rounded-xl bg-white/10 text-white/80 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-white/10"
+            className="sm:hidden px-3.5 py-3 rounded-xl bg-[#FFFFFF] text-[#0E1F18] text-xs font-semibold flex items-center gap-1.5 border border-[#C9D6CC]"
           >
             <X className="w-4 h-4" /> Close
           </button>
@@ -341,7 +341,7 @@ export function ThreadsModal({
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 text-white text-sm font-bold flex items-center justify-center gap-2 hover:opacity-95 transition-all duration-300 hover:scale-[1.01] shadow-lg shadow-fuchsia-500/20"
+            className="flex-1 py-3 rounded-xl bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] text-sm font-bold flex items-center justify-center gap-2 transition-all duration-300 hover:scale-[1.01] shadow-sm"
           >
             <ExternalLink className="w-4 h-4" /> Open on Threads
           </a>

@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { LogoIcon } from './LogoIcon';
+import { EmailBadge } from './EmailBadge';
 
 interface UserDashboardProps {
   db: HubDB;
@@ -23,7 +24,7 @@ interface UserDashboardProps {
 }
 
 export const UserDashboard: React.FC<UserDashboardProps> = ({ db, onSelectItem }) => {
-  const { user, profile, userProgress, userBookmarks, toggleBookmark, toggleProgress, logout } = useAuth();
+  const { user, profile, userProgress, userBookmarks, toggleBookmark, toggleProgress } = useAuth();
   const navigate = useNavigate();
   const [bookmarkFilter, setBookmarkFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -106,11 +107,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({ db, onSelectItem }
         </div>
 
         <div className="flex items-center gap-3">
+          <EmailBadge />
           <button
             onClick={() => navigate('/')}
             className="font-display font-bold text-lg flex items-center gap-2 hover:opacity-80 transition-opacity tracking-tight"
           >
-            <LogoIcon size={24} />
             <span className="hidden sm:inline">DevOps <span className="text-fuchsia-400">Store</span></span>
           </button>
         </div>

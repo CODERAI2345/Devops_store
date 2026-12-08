@@ -326,18 +326,18 @@ export function Modal({
     >
       {/* Backdrop overlay */}
       <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-md animate-in fade-in duration-300"
+        className="absolute inset-0 bg-[#0E1F18]/60 backdrop-blur-md animate-in fade-in duration-300"
         onClick={onClose}
       />
 
       {/* FLOATING MOBILE CLOSE BUTTON - ALWAYS REACHABLE */}
       <button
         onClick={onClose}
-        className="sm:hidden absolute top-3 right-3 z-50 w-11 h-11 rounded-full bg-black/80 hover:bg-black text-white border border-white/25 flex items-center justify-center shadow-2xl active:scale-90 transition-all cursor-pointer"
+        className="sm:hidden absolute top-3 right-3 z-50 w-11 h-11 rounded-full bg-[#0E1F18] hover:bg-[#0B6B4A] text-[#FFFFFF] border border-[#C9D6CC]/40 flex items-center justify-center shadow-2xl active:scale-90 transition-all cursor-pointer"
         aria-label="Close popup"
         title="Close modal"
       >
-        <X className="w-6 h-6 text-white" strokeWidth={2.5} />
+        <X className="w-6 h-6 text-[#FFFFFF]" strokeWidth={2.5} />
       </button>
       
       {/* Slide-over panel */}
@@ -345,24 +345,24 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={name}
-        className="relative w-full max-w-2xl max-h-[92vh] bg-[#060816] border border-white/10 rounded-2xl shadow-2xl flex flex-col animate-in zoom-in-95 duration-300 sm:max-w-[600px] xl:max-w-[700px] z-10 overflow-hidden"
+        className="relative w-full max-w-2xl max-h-[92vh] bg-[#FFFFFF] text-[#0E1F18] border border-[#C9D6CC] rounded-2xl shadow-2xl flex flex-col animate-in zoom-in-95 duration-300 sm:max-w-[600px] xl:max-w-[700px] z-10 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Swipe-Down Handle */}
         <div 
-          className="w-full pt-2 pb-1 flex justify-center items-center bg-white/[0.03] cursor-grab active:cursor-grabbing sm:hidden"
+          className="w-full pt-2 pb-1 flex justify-center items-center bg-[#F3F6F1] cursor-grab active:cursor-grabbing sm:hidden"
           onClick={onClose}
         >
-          <div className="w-12 h-1.5 rounded-full bg-white/30" />
+          <div className="w-12 h-1.5 rounded-full bg-[#C9D6CC]" />
         </div>
 
         {/* Header - Actions & Close */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 shrink-0 bg-white/[0.02] backdrop-blur-md z-20 gap-2">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#C9D6CC] shrink-0 bg-[#F3F6F1] backdrop-blur-md z-20 gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-             <div className="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-xs font-bold text-emerald-400 border border-emerald-500/20 shrink-0">
+             <div className="w-8 h-8 rounded-full bg-[#0E1F18] flex items-center justify-center text-xs font-bold text-[#A3F069] border border-[#0B6B4A]/30 shrink-0">
                 {ini}
              </div>
-             {sub && <span className="text-xs sm:text-sm font-medium text-white/60 truncate">{sub}</span>}
+             {sub && <span className="text-xs sm:text-sm font-medium text-[#46594F] truncate">{sub}</span>}
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {item && (
@@ -372,12 +372,12 @@ export function Modal({
                   onClick={() => toggleProgress(item.id, item.title, item.type)}
                   className={`text-xs font-semibold flex items-center gap-1.5 transition-all px-2.5 sm:px-3 py-1.5 rounded-full border cursor-pointer ${
                     completed
-                      ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.2)]"
-                      : "bg-white/[0.04] text-white/70 hover:text-white hover:bg-white/[0.08] border-white/10"
+                      ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A]"
+                      : "bg-[#FFFFFF] text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"
                   }`}
                   title={completed ? "Marked as completed" : "Mark as completed"}
                 >
-                  <CheckCircle2 className={`w-3.5 h-3.5 ${completed ? "text-emerald-400" : "text-white/40"}`} />
+                  <CheckCircle2 className={`w-3.5 h-3.5 ${completed ? "text-[#A3F069]" : "text-[#46594F]"}`} />
                   <span className="hidden sm:inline">{completed ? "Completed" : "Mark Complete"}</span>
                 </button>
 
@@ -386,8 +386,8 @@ export function Modal({
                   onClick={() => toggleBookmark(item.id, item.title, item.type)}
                   className={`p-1.5 rounded-full border transition-all cursor-pointer ${
                     bookmarked
-                      ? "bg-amber-500/15 text-amber-300 border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
-                      : "bg-white/[0.04] text-white/60 hover:text-amber-300 hover:bg-white/[0.08] border-white/10"
+                      ? "bg-[#A3F069] text-[#0E1F18] border-[#0B6B4A]/30"
+                      : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"
                   }`}
                   title={bookmarked ? "Remove from bookmarks" : "Save to personal bookmarks"}
                 >
@@ -399,39 +399,39 @@ export function Modal({
             {isAdmin && (
               !isEditing ? (
                 <button
-                  className="text-xs font-semibold text-white/70 hover:text-white flex items-center gap-1.5 transition-colors px-2.5 sm:px-3 py-1.5 rounded-full bg-white/[0.03] hover:bg-white/[0.05] border border-white/10"
+                  className="text-xs font-semibold text-[#0E1F18] hover:text-[#0B6B4A] flex items-center gap-1.5 transition-colors px-2.5 sm:px-3 py-1.5 rounded-full bg-[#FFFFFF] hover:bg-[#E4ECE5] border border-[#C9D6CC]"
                   onClick={() => setIsEditing(true)}
                 >
                   <Edit2 className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Edit</span>
                 </button>
               ) : (
                 <button
-                  className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 transition-colors px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]"
+                  className="text-xs font-bold text-[#0E1F18] flex items-center gap-1.5 transition-colors px-2.5 sm:px-3 py-1.5 rounded-full bg-[#A3F069] hover:bg-[#93e458] border border-[#0B6B4A]/30"
                   onClick={handleSave}
                 >
                   <Save className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Save</span>
                 </button>
               )
             )}
-            <div className="w-px h-5 bg-white/[0.05]"></div>
+            <div className="w-px h-5 bg-[#C9D6CC]"></div>
             
             {/* Highly clickable close button */}
             <button
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 border border-white/20 transition-all cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#0E1F18] hover:text-[#FFFFFF] bg-[#E4ECE5] hover:bg-[#0E1F18] border border-[#C9D6CC] transition-all cursor-pointer shrink-0"
               onClick={onClose}
               title="Close modal"
               aria-label="Close"
             >
-              <X className="w-5 h-5 text-white" strokeWidth={2.2} />
+              <X className="w-5 h-5" strokeWidth={2.2} />
             </button>
           </div>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col relative z-0 pb-10">
+        <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col relative z-0 pb-10 bg-[#FFFFFF]">
           
           {/* Media Hero Section */}
-          <div className="w-full relative bg-[#010409] border-b border-white/10 flex shrink-0 justify-center">
+          <div className="w-full relative bg-[#0E1F18] border-b border-[#C9D6CC] flex shrink-0 justify-center">
             {item.type === "ypl" ? (
               <iframe
                 src={`https://www.youtube.com/embed/${(item as any).vid ? `${(item as any).vid}?list=${(item as any).pid || ytPlaylistId(item.url || "") || ""}` : `videoseries?list=${(item as any).pid || ytPlaylistId(item.url || "") || ""}`}`}
@@ -447,7 +447,7 @@ export function Modal({
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               ></iframe>
             ) : item.type === "th" ? (
-              <div className="w-full h-[420px] sm:h-[460px] flex justify-center bg-black overflow-hidden relative">
+              <div className="w-full h-[420px] sm:h-[460px] flex justify-center bg-[#0E1F18] overflow-hidden relative">
                 {extractThreadsMedia(item).length > 0 ? (
                   <ThreadsMediaCarousel
                     item={item}
@@ -463,16 +463,16 @@ export function Modal({
                     frameBorder="0"
                     scrolling="yes"
                     allow="encrypted-media"
-                    className="w-full h-full absolute inset-0 bg-black/20"
+                    className="w-full h-full absolute inset-0 bg-[#FFFFFF]"
                   />
                 ) : (
-                  <div className="flex items-center justify-center text-white/40 text-sm">
+                  <div className="flex items-center justify-center text-[#E4ECE5]/70 text-sm">
                     No media available
                   </div>
                 )}
               </div>
             ) : item.type === "ig" && item.shortcode ? (
-              <div className="w-full min-h-[400px] max-h-[600px] flex justify-center bg-[#010409] overflow-hidden relative">
+              <div className="w-full min-h-[400px] max-h-[600px] flex justify-center bg-[#0E1F18] overflow-hidden relative">
                  <iframe
                    src={`https://www.instagram.com/p/${item.shortcode}/embed`}
                    width="100%"
@@ -480,7 +480,7 @@ export function Modal({
                    frameBorder="0"
                    scrolling="yes"
                    allow="encrypted-media"
-                   className="w-full h-full absolute inset-0 bg-black/20"
+                   className="w-full h-full absolute inset-0 bg-[#FFFFFF]"
                  ></iframe>
               </div>
              ) : thumb ? (
@@ -490,20 +490,20 @@ export function Modal({
                 className={`w-full ${item.type === "ys" ? "max-w-[300px] aspect-[9/16] mx-auto object-cover my-6 rounded-xl shadow-2xl" : item.type === "li" || item.type === "lp" ? "max-h-[350px] object-contain" : "max-h-[400px] object-cover"}`}
               />
             ) : item.type === "lab" ? (
-              <div className="w-full py-12 flex flex-col items-center justify-center bg-gradient-to-br from-amber-950/40 via-[#0d0f17] to-black border-b border-white/10 p-6 text-center">
-                <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-3 shadow-[0_0_25px_rgba(245,158,11,0.15)]">
-                  <Terminal className="w-8 h-8 text-amber-400" />
+              <div className="w-full py-12 flex flex-col items-center justify-center bg-[#E4ECE5] border-b border-[#C9D6CC] p-6 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-[#FFFFFF] border border-[#C9D6CC] flex items-center justify-center mb-3 shadow-sm">
+                  <Terminal className="w-8 h-8 text-[#0B6B4A]" />
                 </div>
-                <span className="text-sm font-semibold text-amber-400 uppercase tracking-wider">{(item as any).platform || "Hands-on Lab"}</span>
-                <span className="text-xs text-white/50 mt-1">Interactive DevOps & Cloud Challenge</span>
+                <span className="text-sm font-bold text-[#0E1F18] uppercase tracking-wider">{(item as any).platform || "Hands-on Lab"}</span>
+                <span className="text-xs text-[#46594F] mt-1">Interactive DevOps & Cloud Challenge</span>
               </div>
             ) : item.type === "web" ? (
-              <div className="w-full py-10 flex flex-col items-center justify-center bg-gradient-to-br from-blue-950/40 via-[#0d0f17] to-black border-b border-white/10 p-6 text-center">
-                <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-3 shadow-[0_0_25px_rgba(59,130,246,0.15)]">
-                  <Globe2 className="w-8 h-8 text-blue-400" />
+              <div className="w-full py-10 flex flex-col items-center justify-center bg-[#E4ECE5] border-b border-[#C9D6CC] p-6 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-[#FFFFFF] border border-[#C9D6CC] flex items-center justify-center mb-3 shadow-sm">
+                  <Globe2 className="w-8 h-8 text-[#0B6B4A]" />
                 </div>
-                <span className="text-sm font-semibold text-blue-400 uppercase tracking-wider">{(item as any).platform || (item as any).domain || "Web Resource"}</span>
-                <span className="text-xs text-white/50 mt-1">{(item as any).domain ? `Official Resource • ${(item as any).domain}` : "Interactive Web Platform"}</span>
+                <span className="text-sm font-bold text-[#0E1F18] uppercase tracking-wider">{(item as any).platform || (item as any).domain || "Web Resource"}</span>
+                <span className="text-xs text-[#46594F] mt-1">{(item as any).domain ? `Official Resource • ${(item as any).domain}` : "Interactive Web Platform"}</span>
               </div>
             ) : null}
           </div>
@@ -512,23 +512,23 @@ export function Modal({
           <div className="p-6 sm:p-8 flex flex-col gap-6 w-full max-w-3xl mx-auto">
             {isEditing ? (
               <div className="flex flex-col gap-6">
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
-                    <Edit2 className="w-4 h-4 text-amber-400 shrink-0" />
+                <div className="p-3.5 rounded-xl bg-[#E4ECE5] border border-[#C9D6CC] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#0E1F18]">
+                    <Edit2 className="w-4 h-4 text-[#0B6B4A] shrink-0" />
                     <span>Editing {itemType === "lab" ? "Hands-on Lab" : itemType.toUpperCase()} Details</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setIsEditing(false)}
-                      className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 text-xs font-medium transition-colors cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] hover:bg-[#F3F6F1] text-[#46594F] hover:text-[#0E1F18] border border-[#C9D6CC] text-xs font-medium transition-colors cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
                       onClick={handleSave}
-                      className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+                      className="px-4 py-1.5 rounded-lg bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
                     >
                       <Save className="w-3.5 h-3.5" /> Save Changes
                     </button>
@@ -536,11 +536,11 @@ export function Modal({
                 </div>
                 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                  <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                     Title / Lab Name
                   </label>
                   <input
-                    className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                    className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                     value={editData.title || ""}
                     onChange={(e) => setEditData({ ...editData, title: e.target.value })}
                     placeholder="Enter lab title..."
@@ -549,11 +549,11 @@ export function Modal({
 
                 {(item.type === "lp" || item.type === "tw" || item.type === "ys" || item.type === "yt" || item.type === "ig" || item.type === "igp" || item.type === "li" || item.type === "th" || itemType === "lab") && (
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                    <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                       {item.type === "tw" ? "Concept Tag / Topic" : itemType === "lab" ? "Lab Category / Heading (e.g. Docker, Kubernetes, AWS)" : "Heading"}
                     </label>
                     <input
-                      className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                      className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                       value={editData.heading || ""}
                       onChange={(e) => setEditData({ ...editData, heading: e.target.value })}
                       placeholder={item.type === "tw" ? "e.g., AI, Cloud, Career" : itemType === "lab" ? "e.g., Docker, Kubernetes, Linux, Terraform" : "Heading"}
@@ -562,11 +562,11 @@ export function Modal({
                 )}
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                  <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                     URL / Link
                   </label>
                   <input
-                    className="w-full text-sm font-medium text-emerald-400 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                    className="w-full text-sm font-medium text-[#0B6B4A] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                     value={editData.url || ""}
                     onChange={(e) => setEditData({ ...editData, url: e.target.value })}
                     placeholder="https://..."
@@ -574,18 +574,18 @@ export function Modal({
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                  <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                     Thumbnail (URL or Upload)
                   </label>
                   <div className="flex gap-3 items-center">
                     <input
-                      className="flex-1 text-sm font-medium text-white/70 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                      className="flex-1 text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                       value={editData.thumbnail || ""}
                       onChange={(e) => setEditData({ ...editData, thumbnail: e.target.value })}
                       placeholder="Image URL..."
                     />
-                    <label className="cursor-pointer flex items-center justify-center w-11 h-11 bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 rounded-xl transition-colors flex-shrink-0 group">
-                      <Upload className="w-4 h-4 text-white/50 group-hover:text-white/80 transition-colors" />
+                    <label className="cursor-pointer flex items-center justify-center w-11 h-11 bg-[#E4ECE5] hover:bg-[#C9D6CC]/60 border border-[#C9D6CC] rounded-xl transition-colors flex-shrink-0 group">
+                      <Upload className="w-4 h-4 text-[#0B6B4A] group-hover:text-[#0E1F18] transition-colors" />
                       <input type="file" accept="image/*" className="hidden" onChange={handleThumbnailUpload} />
                     </label>
                   </div>
@@ -593,17 +593,17 @@ export function Modal({
 
                 {item.type === "th" && (
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1 flex items-center justify-between">
+                    <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1 flex items-center justify-between">
                       <span>Carousel Photos (One image URL per line)</span>
                       {Array.isArray(editData.images) && editData.images.length > 0 && (
-                        <span className="text-violet-400 font-mono text-[10px] lowercase">
+                        <span className="text-[#0B6B4A] font-mono text-[10px] lowercase">
                           {editData.images.length} photos
                         </span>
                       )}
                     </label>
                     <textarea
                       rows={3}
-                      className="w-full text-xs font-mono text-white/80 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-violet-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                      className="w-full text-xs font-mono text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                       value={Array.isArray(editData.images) ? editData.images.join("\n") : (editData.images || "")}
                       onChange={(e) => setEditData({ ...editData, images: e.target.value })}
                       placeholder="https://... photo 1&#10;https://... photo 2"
@@ -613,11 +613,11 @@ export function Modal({
 
                 {item.type === "blog" && (
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                    <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                       Platform
                     </label>
                     <input
-                      className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                      className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                       value={editData.platform || ""}
                       onChange={(e) => setEditData({ ...editData, platform: e.target.value })}
                       placeholder="Medium, Hashnode, etc."
@@ -628,11 +628,11 @@ export function Modal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {item.type !== "email" && (
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                      <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                         Author / Name
                       </label>
                       <input
-                        className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                        className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                         value={editData.author || ""}
                         onChange={(e) => setEditData({ ...editData, author: e.target.value })}
                         placeholder="Author"
@@ -643,11 +643,11 @@ export function Modal({
                     <>
                       {item.type !== "tw" ? (
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                          <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                             Company
                           </label>
                           <input
-                            className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                            className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                             value={editData.company || ""}
                             onChange={(e) => setEditData({ ...editData, company: e.target.value })}
                             placeholder="Company"
@@ -655,11 +655,11 @@ export function Modal({
                         </div>
                       ) : (
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                          <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                             Twitter Handle
                           </label>
                           <input
-                            className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                            className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                             value={editData.handle || ""}
                             onChange={(e) => setEditData({ ...editData, handle: e.target.value })}
                             placeholder="@username"
@@ -668,11 +668,11 @@ export function Modal({
                       )}
                       {item.type !== "email" && item.type !== "tw" && (
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                          <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                             Location
                           </label>
                           <input
-                            className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                            className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                             value={editData.location || ""}
                             onChange={(e) => setEditData({ ...editData, location: e.target.value })}
                             placeholder="Location"
@@ -683,11 +683,11 @@ export function Modal({
                   )}
                   {item.type === "email" && (
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                      <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                         Email Address
                       </label>
                       <input
-                        className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                        className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                         value={editData.email || ""}
                         onChange={(e) => setEditData({ ...editData, email: e.target.value, url: `mailto:${e.target.value}` })}
                         placeholder="Email"
@@ -697,11 +697,11 @@ export function Modal({
 
                   {(item.type === "lab" || item.type === "web") && (
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                      <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                         Platform / Source
                       </label>
                       <input
-                        className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                        className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                         value={editData.platform || ""}
                         onChange={(e) => setEditData({ ...editData, platform: e.target.value })}
                         placeholder="Platform (e.g. KodeKloud, AWS, Kubernetes)"
@@ -712,11 +712,11 @@ export function Modal({
                   {item.type === "lab" && (
                     <>
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                        <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                           Difficulty Level
                         </label>
                         <select
-                          className="w-full text-sm font-medium text-white/90 bg-[#09090b] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500/50 transition-all cursor-pointer"
+                          className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] transition-all cursor-pointer"
                           value={editData.difficulty || "Hands-on"}
                           onChange={(e) => setEditData({ ...editData, difficulty: e.target.value })}
                         >
@@ -727,11 +727,11 @@ export function Modal({
                         </select>
                       </div>
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                        <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                           Duration
                         </label>
                         <input
-                          className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                          className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                           value={editData.duration || ""}
                           onChange={(e) => setEditData({ ...editData, duration: e.target.value })}
                           placeholder="e.g. 45 Mins, 1-2 Hours, Self-paced"
@@ -742,11 +742,11 @@ export function Modal({
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                  <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                     Description
                   </label>
                   <textarea
-                    className="w-full text-sm text-white/80 bg-white/[0.03] border border-white/10 rounded-xl p-4 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] min-h-[140px] resize-y transition-all placeholder-white/20 leading-relaxed"
+                    className="w-full text-sm text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl p-4 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] min-h-[140px] resize-y transition-all placeholder-[#46594F]/60 leading-relaxed"
                     value={editData.description || ""}
                     onChange={(e) => setEditData({ ...editData, description: e.target.value })}
                     placeholder="Add a detailed description..."
@@ -754,7 +754,7 @@ export function Modal({
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider pl-1">
+                  <label className="text-[11px] font-bold text-[#46594F] uppercase tracking-wider pl-1">
                     {item.type === "yt" || item.type === "ys" || item.type === "ypl"
                       ? "Topics"
                       : item.type === "li"
@@ -763,7 +763,7 @@ export function Modal({
                     (comma separated)
                   </label>
                   <input
-                    className="w-full text-sm font-medium text-white/90 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 focus:bg-white/[0.05] transition-all placeholder-white/20"
+                    className="w-full text-sm font-medium text-[#0E1F18] bg-[#F3F6F1] border border-[#C9D6CC] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all placeholder-[#46594F]/60"
                     value={
                       Array.isArray(
                         editData[
@@ -803,18 +803,18 @@ export function Modal({
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-6 border-t border-white/10">
+                <div className="flex items-center justify-end gap-3 pt-6 border-t border-[#C9D6CC]">
                   <button
                     type="button"
                     onClick={() => setIsEditing(false)}
-                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/80 text-xs font-medium transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-[#F3F6F1] hover:bg-[#E4ECE5] text-[#46594F] hover:text-[#0E1F18] border border-[#C9D6CC] text-xs font-medium transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleSave}
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold text-xs flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02] cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold text-xs flex items-center gap-2 shadow-sm transition-all hover:scale-[1.02] cursor-pointer"
                   >
                     <Save className="w-4 h-4" /> Save Details
                   </button>
@@ -823,26 +823,26 @@ export function Modal({
             ) : (
               <div className="flex flex-col">
                 {isAdmin && (
-                  <div className="mb-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3 shadow-md">
-                    <div className="flex items-center gap-2.5 text-xs font-semibold text-amber-300">
-                      <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                  <div className="mb-5 p-3.5 rounded-xl bg-[#E4ECE5] border border-[#C9D6CC] flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 text-xs font-semibold text-[#0E1F18]">
+                      <Sparkles className="w-4 h-4 text-[#0B6B4A] shrink-0" />
                       <span>Admin Mode: You can edit this item's details.</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsEditing(true)}
-                      className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shrink-0 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm shrink-0 cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" /> Edit Details
                     </button>
                   </div>
                 )}
                 <div className="flex items-center gap-2 mb-2">
-                   <span className="text-xs text-white/40">{item.date}</span>
+                   <span className="text-xs text-[#46594F]">{item.date}</span>
                 </div>
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-white leading-snug mb-5 tracking-tight break-words">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0E1F18] leading-snug mb-5 tracking-tight break-words">
                   {(item as any).heading ? (
-                    <span className="text-emerald-400 mr-3 inline-block">
+                    <span className="text-[#0B6B4A] mr-3 inline-block">
                       {(item as any).heading}
                     </span>
                   ) : null}
@@ -850,18 +850,18 @@ export function Modal({
                 </h1>
 
                 {item.type === "ypl" && (
-                  <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-red-950/40 via-[#160b20] to-black border border-red-500/20 flex flex-col gap-4 shadow-xl">
+                  <div className="mb-6 p-4 rounded-2xl bg-[#F3F6F1] border border-[#C9D6CC] flex flex-col gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-md bg-red-600/90 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2.5 py-1 rounded-md bg-[#0E1F18] text-[#A3F069] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
                           <Layers className="w-3.5 h-3.5" /> Playlist Series
                         </span>
-                        <span className="px-2.5 py-1 rounded-md bg-white/10 text-white/90 text-xs font-semibold flex items-center gap-1.5 border border-white/10">
-                          <ListVideo className="w-3.5 h-3.5 text-red-400" />
+                        <span className="px-2.5 py-1 rounded-md bg-[#FFFFFF] text-[#0E1F18] text-xs font-semibold flex items-center gap-1.5 border border-[#C9D6CC]">
+                          <ListVideo className="w-3.5 h-3.5 text-[#0B6B4A]" />
                           {(item as any).count ? `${(item as any).count} Lessons` : "Curated Series"}
                         </span>
                         {(item as any).author && (
-                          <span className="px-2.5 py-1 rounded-md bg-white/[0.04] text-white/70 text-xs border border-white/10">
+                          <span className="px-2.5 py-1 rounded-md bg-[#E4ECE5] text-[#46594F] text-xs border border-[#C9D6CC]">
                             By {(item as any).author}
                           </span>
                         )}
@@ -870,17 +870,17 @@ export function Modal({
                       <button
                         onClick={handleRefreshPlaylistMeta}
                         disabled={isRefreshingMeta}
-                        className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-red-500/20 text-xs font-medium text-white/80 hover:text-white border border-white/10 hover:border-red-500/40 flex items-center gap-1.5 transition-all shadow-sm disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#E4ECE5] text-xs font-semibold text-[#0E1F18] border border-[#C9D6CC] hover:border-[#0B6B4A] flex items-center gap-1.5 transition-all disabled:opacity-50"
                         title="Re-fetch playlist metadata from YouTube"
                       >
-                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingMeta ? "animate-spin text-red-400" : ""}`} />
+                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingMeta ? "animate-spin text-[#0B6B4A]" : "text-[#0B6B4A]"}`} />
                         <span>{isRefreshingMeta ? "Repairing..." : "Repair / Sync Thumbnail"}</span>
                       </button>
                     </div>
 
                     {/* Learning Status Selector */}
-                    <div className="flex flex-wrap items-center justify-between pt-3 border-t border-white/10 text-xs text-white/60 gap-2">
-                      <span className="font-semibold text-white/80">Learning Progress:</span>
+                    <div className="flex flex-wrap items-center justify-between pt-3 border-t border-[#C9D6CC] text-xs text-[#46594F] gap-2">
+                      <span className="font-semibold text-[#0E1F18]">Learning Progress:</span>
                       <div className="flex items-center gap-1.5">
                         {(["not_started", "in_progress", "completed"] as const).map((st) => {
                           const isCurrent = ((item as any).progressStatus || "not_started") === st;
@@ -890,9 +890,9 @@ export function Modal({
                             completed: "Completed",
                           };
                           const activeColors: Record<string, string> = {
-                            not_started: "bg-white/20 text-white border-white/30",
-                            in_progress: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-                            completed: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+                            not_started: "bg-[#0E1F18] text-[#FFFFFF] border-[#0E1F18]",
+                            in_progress: "bg-[#A3F069] text-[#0E1F18] border-[#0B6B4A]/30 font-bold",
+                            completed: "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A]",
                           };
                           return (
                             <button
@@ -901,7 +901,7 @@ export function Modal({
                               className={`px-3 py-1 rounded-lg text-xs font-medium border transition-all ${
                                 isCurrent
                                   ? activeColors[st]
-                                  : "bg-white/[0.02] text-white/40 border-white/5 hover:text-white/80 hover:bg-white/[0.05]"
+                                  : "bg-[#FFFFFF] text-[#46594F] border-[#C9D6CC] hover:text-[#0E1F18] hover:bg-[#E4ECE5]"
                               }`}
                             >
                               {labels[st]}
@@ -916,17 +916,17 @@ export function Modal({
                 {item.type === "lab" && (
                   <div className="flex flex-col gap-5 mb-6">
                     {/* Platform Identity & Direct Link Header Banner */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-amber-500/[0.08] border border-amber-500/20 shadow-lg">
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#E4ECE5] border border-[#C9D6CC]">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-inner">
-                          <Terminal className="w-5 h-5 text-amber-400" />
+                        <div className="w-10 h-10 rounded-xl bg-[#FFFFFF] border border-[#C9D6CC] flex items-center justify-center shrink-0">
+                          <Terminal className="w-5 h-5 text-[#0B6B4A]" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[11px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                          <div className="text-[11px] font-bold text-[#0B6B4A] uppercase tracking-wider flex items-center gap-1.5">
                             <span>Interactive DevOps Lab</span>
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#0B6B4A] animate-pulse" />
                           </div>
-                          <div className="text-sm font-semibold text-white truncate">
+                          <div className="text-sm font-semibold text-[#0E1F18] truncate">
                             {(item as any).platform || "Hands-on Practice"} • {(item as any).difficulty || "Hands-on"} • {(item as any).duration || "Self-paced"}
                           </div>
                         </div>
@@ -936,9 +936,9 @@ export function Modal({
                           <button
                             type="button"
                             onClick={() => setIsEditing(true)}
-                            className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 hover:text-amber-200 text-xs font-semibold flex items-center gap-1.5 border border-amber-500/30 transition-all cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#F3F6F1] text-[#0E1F18] text-xs font-semibold flex items-center gap-1.5 border border-[#C9D6CC] transition-all cursor-pointer"
                           >
-                            <Edit2 className="w-3.5 h-3.5" /> Edit Lab Details
+                            <Edit2 className="w-3.5 h-3.5 text-[#0B6B4A]" /> Edit Lab Details
                           </button>
                         )}
                         {item.url && (
@@ -946,7 +946,7 @@ export function Modal({
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-amber-500/20 hover:scale-[1.02] shrink-0 cursor-pointer"
+                            className="px-3.5 py-1.5 rounded-xl bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm hover:scale-[1.02] shrink-0 cursor-pointer"
                           >
                             Launch Lab <ExternalLink className="w-3.5 h-3.5" />
                           </a>
@@ -955,9 +955,9 @@ export function Modal({
                     </div>
 
                     {/* Learning Status Selector */}
-                    <div className="flex flex-wrap items-center justify-between p-3.5 rounded-2xl bg-white/[0.02] border border-white/10 text-xs text-white/60 gap-2">
-                      <span className="font-semibold text-white/80 flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Learning Progress:
+                    <div className="flex flex-wrap items-center justify-between p-3.5 rounded-2xl bg-[#F3F6F1] border border-[#C9D6CC] text-xs text-[#46594F] gap-2">
+                      <span className="font-semibold text-[#0E1F18] flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#0B6B4A]" /> Learning Progress:
                       </span>
                       <div className="flex items-center gap-1.5">
                         {(["not_started", "in_progress", "completed"] as const).map((st) => {
@@ -968,9 +968,9 @@ export function Modal({
                             completed: "Completed",
                           };
                           const activeColors: Record<string, string> = {
-                            not_started: "bg-white/20 text-white border-white/30",
-                            in_progress: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-                            completed: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+                            not_started: "bg-[#0E1F18] text-[#FFFFFF] border-[#0E1F18]",
+                            in_progress: "bg-[#A3F069] text-[#0E1F18] border-[#0B6B4A]/30 font-bold",
+                            completed: "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A]",
                           };
                           return (
                             <button
@@ -980,7 +980,7 @@ export function Modal({
                               className={`px-3 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
                                 isCurrent
                                   ? activeColors[st]
-                                  : "bg-white/[0.02] text-white/40 border-white/5 hover:text-white/80 hover:bg-white/[0.05]"
+                                  : "bg-[#FFFFFF] text-[#46594F] border-[#C9D6CC] hover:text-[#0E1F18] hover:bg-[#E4ECE5]"
                               }`}
                             >
                               {labels[st]}
@@ -991,30 +991,30 @@ export function Modal({
                     </div>
 
                     {/* Lab Overview & Mission Card */}
-                    <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
-                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
-                        <Info className="w-4 h-4 text-amber-400" />
+                    <div className="p-5 rounded-2xl bg-[#F3F6F1] border border-[#C9D6CC] flex flex-col gap-3">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B6B4A]">
+                        <Info className="w-4 h-4 text-[#0B6B4A]" />
                         <span>Lab Mission & Overview</span>
                       </div>
-                      <p className="text-sm text-white/90 leading-relaxed font-normal whitespace-pre-wrap">
+                      <p className="text-sm text-[#0E1F18] leading-relaxed font-normal whitespace-pre-wrap">
                         {item.description ? (
                           item.description
                         ) : (
                           <>
-                            <strong className="text-white font-semibold">{name}</strong> provides hands-on DevOps infrastructure practice on <strong className="text-amber-400">{(item as any).platform || "the lab platform"}</strong>. Solve configuration issues, deploy manifests, and validate cloud workloads directly in an isolated sandbox environment.
+                            <strong className="text-[#0E1F18] font-semibold">{name}</strong> provides hands-on DevOps infrastructure practice on <strong className="text-[#0B6B4A]">{(item as any).platform || "the lab platform"}</strong>. Solve configuration issues, deploy manifests, and validate cloud workloads directly in an isolated sandbox environment.
                           </>
                         )}
                       </p>
                     </div>
 
                     {/* Hands-on Challenge Steps / Checklist */}
-                    <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/10 flex flex-col gap-3">
+                    <div className="p-5 rounded-2xl bg-[#F3F6F1] border border-[#C9D6CC] flex flex-col gap-3">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
-                          <Check className="w-4 h-4 text-amber-400" />
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B6B4A]">
+                          <Check className="w-4 h-4 text-[#0B6B4A]" />
                           <span>Interactive Challenge Workflow</span>
                         </div>
-                        <span className="text-[11px] text-white/40">Check off as you solve</span>
+                        <span className="text-[11px] text-[#46594F]">Check off as you solve</span>
                       </div>
 
                       <div className="flex flex-col gap-2 mt-1">
@@ -1031,18 +1031,18 @@ export function Modal({
                               onClick={() => setCompletedSteps(prev => ({ ...prev, [step.id]: !prev[step.id] }))}
                               className={`flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
                                 isDone 
-                                  ? "bg-emerald-500/10 border-emerald-500/30 text-white" 
-                                  : "bg-white/[0.02] border-white/5 text-white/80 hover:bg-white/[0.04]"
+                                  ? "bg-[#E4ECE5] border-[#0B6B4A]/40 text-[#0E1F18]" 
+                                  : "bg-[#FFFFFF] border-[#C9D6CC] text-[#0E1F18] hover:bg-[#E4ECE5]/60"
                               }`}
                             >
                               <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                                 isDone 
-                                  ? "bg-emerald-500 border-emerald-400 text-black" 
-                                  : "border-white/20 bg-white/5 text-transparent"
+                                  ? "bg-[#0B6B4A] border-[#0B6B4A] text-[#A3F069]" 
+                                  : "border-[#C9D6CC] bg-[#F3F6F1] text-transparent"
                               }`}>
                                 <Check className="w-3.5 h-3.5 stroke-[3]" />
                               </div>
-                              <span className={`text-xs leading-relaxed ${isDone ? "line-through text-white/50" : ""}`}>
+                              <span className={`text-xs leading-relaxed ${isDone ? "line-through text-[#46594F]" : ""}`}>
                                 {step.text}
                               </span>
                             </div>
@@ -1056,17 +1056,17 @@ export function Modal({
                 {item.type === "web" ? (
                   <div className="flex flex-col gap-5 mb-6">
                     {/* Platform Identity & Direct Link Header Banner */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-blue-500/[0.08] border border-blue-500/20">
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#E4ECE5] border border-[#C9D6CC]">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center shrink-0 shadow-inner">
-                          <Globe2 className="w-5 h-5 text-blue-400" />
+                        <div className="w-10 h-10 rounded-xl bg-[#FFFFFF] border border-[#C9D6CC] flex items-center justify-center shrink-0">
+                          <Globe2 className="w-5 h-5 text-[#0B6B4A]" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[11px] font-bold text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
+                          <div className="text-[11px] font-bold text-[#0B6B4A] uppercase tracking-wider flex items-center gap-1.5">
                             <span>Verified Resource</span>
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#0B6B4A] animate-pulse" />
                           </div>
-                          <div className="text-sm font-semibold text-white truncate">
+                          <div className="text-sm font-semibold text-[#0E1F18] truncate">
                             {(item as any).platform || (item as any).domain || "Web Resource"}
                           </div>
                         </div>
@@ -1074,7 +1074,7 @@ export function Modal({
                       {item.url && (
                         <button
                           onClick={handlePrimaryClick}
-                          className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-blue-500/20 hover:scale-[1.02] shrink-0"
+                          className="px-3.5 py-2 rounded-xl bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm hover:scale-[1.02] shrink-0"
                         >
                           Visit Site <ExternalLink className="w-3.5 h-3.5" />
                         </button>
@@ -1082,33 +1082,33 @@ export function Modal({
                     </div>
 
                     {/* "What is this website & What does it do?" Gunshot Overview Card */}
-                    <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
-                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-400">
-                        <Info className="w-4 h-4 text-blue-400" />
+                    <div className="p-5 rounded-2xl bg-[#F3F6F1] border border-[#C9D6CC] flex flex-col gap-3">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B6B4A]">
+                        <Info className="w-4 h-4 text-[#0B6B4A]" />
                         <span>About this Platform</span>
                       </div>
-                      <p className="text-sm text-white/90 leading-relaxed font-normal whitespace-pre-wrap">
+                      <p className="text-sm text-[#0E1F18] leading-relaxed font-normal whitespace-pre-wrap">
                         {item.description || (
                           <>
-                            <strong className="text-white font-semibold">{(item as any).platform || name}</strong> is an interactive web platform and curated resource for developers, engineers, and learners.
+                            <strong className="text-[#0E1F18] font-semibold">{(item as any).platform || name}</strong> is an interactive web platform and curated resource for developers, engineers, and learners.
                           </>
                         )}
                       </p>
                     </div>
 
                     {/* Key Highlights / Why Use It */}
-                    <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 flex flex-col gap-2.5">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-white/50 flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <div className="p-4 rounded-2xl bg-[#F3F6F1] border border-[#C9D6CC] flex flex-col gap-2.5">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#46594F] flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#0B6B4A]" />
                         <span>Key Highlights & Value</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1">
-                        <div className="flex items-start gap-2.5 text-xs text-white/80 bg-white/[0.02] p-3 rounded-xl border border-white/5">
-                          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2.5 text-xs text-[#0E1F18] bg-[#FFFFFF] p-3 rounded-xl border border-[#C9D6CC]">
+                          <Check className="w-3.5 h-3.5 text-[#0B6B4A] shrink-0 mt-0.5" />
                           <span>Direct interactive practice & real-world documentation</span>
                         </div>
-                        <div className="flex items-start gap-2.5 text-xs text-white/80 bg-white/[0.02] p-3 rounded-xl border border-white/5">
-                          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2.5 text-xs text-[#0E1F18] bg-[#FFFFFF] p-3 rounded-xl border border-[#C9D6CC]">
+                          <Check className="w-3.5 h-3.5 text-[#0B6B4A] shrink-0 mt-0.5" />
                           <span>Curated for speed, practical utility, and career growth</span>
                         </div>
                       </div>
@@ -1116,7 +1116,7 @@ export function Modal({
                   </div>
                 ) : (
                   item.description && (
-                    <div className="text-sm text-white/70 leading-relaxed mb-6 whitespace-pre-wrap font-light bg-white/[0.03] p-5 rounded-2xl border border-white/10">
+                    <div className="text-sm text-[#46594F] leading-relaxed mb-6 whitespace-pre-wrap font-normal bg-[#F3F6F1] p-5 rounded-2xl border border-[#C9D6CC]">
                       {item.description}
                     </div>
                   )
@@ -1125,78 +1125,78 @@ export function Modal({
                 <div className="flex gap-2 flex-wrap">
                   {(item.type === "yt" || item.type === "ys" || item.type === "ypl") &&
                     (item as any).duration && (
-                      <div className="text-xs font-semibold text-white/60 flex items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-white/10">
-                        <Clock className="w-3.5 h-3.5 text-white/40" />
+                      <div className="text-xs font-semibold text-[#0E1F18] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
+                        <Clock className="w-3.5 h-3.5 text-[#0B6B4A]" />
                         {(item as any).duration}
                       </div>
                     )}
                   {(item.type === "yt" || item.type === "ys" || item.type === "ypl") &&
                     Array.isArray((item as any).topics) &&
                     (item as any).topics.length > 0 && (
-                      <div className="text-xs font-semibold text-white/60 flex items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-white/10">
+                      <div className="text-xs font-semibold text-[#0E1F18] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                         {(item as any).topics.filter(Boolean).join(", ")}
                       </div>
                     )}
                   {item.type === "li" &&
                     Array.isArray((item as any).skills) &&
                     (item as any).skills.length > 0 && (
-                      <div className="text-xs font-semibold text-white/60 flex items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-white/10">
+                      <div className="text-xs font-semibold text-[#0E1F18] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                         Skills: {(item as any).skills.filter(Boolean).join(", ")}
                       </div>
                     )}
                   {item.type === "lp" && (item as any).postType && (
-                    <div className="text-xs font-semibold text-white/60 flex items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-white/10">
+                    <div className="text-xs font-semibold text-[#0E1F18] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                       {(item as any).postType}
                     </div>
                   )}
                   {item.type === "tw" && (item as any).handle && (
-                    <div className="text-xs font-semibold text-sky-400 flex items-center gap-1.5 bg-sky-500/10 px-3 py-1.5 rounded-lg border border-sky-500/20">
+                    <div className="text-xs font-semibold text-[#0B6B4A] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                       {(item as any).handle}
                     </div>
                   )}
                   {(item.type === "li" || item.type === "lp") &&
                     (item as any).company && (
-                      <div className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20">
+                      <div className="text-xs font-semibold text-[#0B6B4A] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                         @ {(item as any).company}
                       </div>
                     )}
                   {(item.type === "li" || item.type === "lp") &&
                     (item as any).location && (
-                      <div className="text-xs font-semibold text-white/60 flex items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-white/10">
+                      <div className="text-xs font-semibold text-[#46594F] flex items-center gap-1.5 bg-[#F3F6F1] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                         {(item as any).location}
                       </div>
                     )}
                   {item.type === "blog" && (item as any).platform && (
-                    <div className="text-xs font-semibold text-white/60 flex items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-white/10">
+                    <div className="text-xs font-semibold text-[#0E1F18] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                       {(item as any).platform}
                     </div>
                   )}
                   {item.type === "lab" && (item as any).platform && (
-                    <div className="text-xs font-semibold text-amber-400 flex items-center gap-1.5 bg-amber-500/10 px-3 py-1.5 rounded-lg border border-amber-500/20">
+                    <div className="text-xs font-semibold text-[#0B6B4A] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                       <Terminal className="w-3.5 h-3.5" />
                       {(item as any).platform}
                     </div>
                   )}
                   {item.type === "lab" && (item as any).difficulty && (
-                    <div className="text-xs font-semibold text-cyan-400 flex items-center gap-1.5 bg-cyan-500/10 px-3 py-1.5 rounded-lg border border-cyan-500/20">
+                    <div className="text-xs font-semibold text-[#0E1F18] flex items-center gap-1.5 bg-[#A3F069] px-3 py-1.5 rounded-lg border border-[#0B6B4A]/30">
                       {(item as any).difficulty}
                     </div>
                   )}
                   {item.type === "lab" && (item as any).duration && (
-                    <div className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20">
+                    <div className="text-xs font-semibold text-[#0B6B4A] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                       <Clock className="w-3.5 h-3.5" />
                       {(item as any).duration}
                     </div>
                   )}
                   {item.type === "web" && ((item as any).platform || (item as any).domain) && (
-                    <div className="text-xs font-semibold text-blue-400 flex items-center gap-1.5 bg-blue-500/10 px-3 py-1.5 rounded-lg border border-blue-500/20">
+                    <div className="text-xs font-semibold text-[#0B6B4A] flex items-center gap-1.5 bg-[#E4ECE5] px-3 py-1.5 rounded-lg border border-[#C9D6CC]">
                       <Globe2 className="w-3.5 h-3.5" />
                       {(item as any).platform || (item as any).domain}
                     </div>
                   )}
                   {(item.type === "lab" || item.type === "web") && Array.isArray((item as any).tags) && (item as any).tags.length > 0 && (
                     (item as any).tags.filter(Boolean).map((t: any, idx: number) => (
-                      <div key={`${String(t)}-${idx}`} className="text-xs font-medium text-zinc-300 flex items-center gap-1 bg-white/[0.04] px-2.5 py-1.5 rounded-lg border border-white/10">
+                      <div key={`${String(t)}-${idx}`} className="text-xs font-medium text-[#0E1F18] flex items-center gap-1 bg-[#E4ECE5] px-2.5 py-1.5 rounded-lg border border-[#C9D6CC]">
                         #{String(t)}
                       </div>
                     ))
@@ -1206,9 +1206,9 @@ export function Modal({
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-medium text-white/70 hover:text-white flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors cursor-pointer group max-w-full bg-white/[0.03] border border-white/10 hover:bg-white/[0.05]" 
+                      className="text-xs font-medium text-[#46594F] hover:text-[#0E1F18] flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors cursor-pointer group max-w-full bg-[#F3F6F1] border border-[#C9D6CC] hover:bg-[#E4ECE5]" 
                     >
-                      <LinkIcon className="w-3.5 h-3.5 text-white/40 group-hover:text-emerald-400 transition-colors flex-shrink-0" />
+                      <LinkIcon className="w-3.5 h-3.5 text-[#0B6B4A] transition-colors flex-shrink-0" />
                       <span className="truncate">{shortenUrl(item.url, 80)}</span>
                     </a>
                   )}
@@ -1219,30 +1219,30 @@ export function Modal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-5 border-t border-white/10 bg-white/[0.02] backdrop-blur-md flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0 z-20">
+        <div className="px-6 py-5 border-t border-[#C9D6CC] bg-[#F3F6F1] backdrop-blur-md flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0 z-20">
           {item.url ? (
             <a
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-sm font-bold flex items-center justify-center gap-2 hover:from-violet-500 hover:to-fuchsia-500 transition-all duration-300 hover:scale-[1.02] shadow-lg shadow-fuchsia-500/25 text-center"
+              className="flex-1 py-3 rounded-xl bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] text-sm font-bold flex items-center justify-center gap-2 transition-all duration-300 hover:scale-[1.01] shadow-sm text-center"
             >
               {btnLabel} <ExternalLink className="w-4 h-4 ml-1" />
             </a>
           ) : (
-            <span className="flex-1 text-sm font-medium text-white/40 text-center py-3 bg-white/[0.03] rounded-xl border border-white/10">
+            <span className="flex-1 text-sm font-medium text-[#46594F] text-center py-3 bg-[#FFFFFF] rounded-xl border border-[#C9D6CC]">
               No link attached
             </span>
           )}
           <div className="flex gap-3 w-full sm:w-auto">
             <button
-              className={`flex-1 sm:flex-none px-5 py-3 rounded-xl border text-sm font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${item.starred ? "bg-amber-500/10 border-amber-500/20 text-amber-400" : "bg-white/[0.03] border-white/10 text-white/70 hover:text-white hover:bg-white/[0.05]"}`}
+              className={`flex-1 sm:flex-none px-5 py-3 rounded-xl border text-sm font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${item.starred ? "bg-[#0E1F18] border-[#0E1F18] text-[#A3F069]" : "bg-[#FFFFFF] border-[#C9D6CC] text-[#0E1F18] hover:bg-[#E4ECE5]"}`}
               onClick={onStar}
             >
               {item.starred ? "Starred" : "Star"}
             </button>
             <button
-              className="flex-1 sm:flex-none px-5 py-3 rounded-xl border border-white/10 bg-white/[0.03] text-sm font-semibold text-white/70 hover:bg-white/[0.05] hover:text-white transition-all duration-300 flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-none px-5 py-3 rounded-xl border border-[#C9D6CC] bg-[#FFFFFF] text-sm font-semibold text-[#0E1F18] hover:bg-[#E4ECE5] transition-all duration-300 flex items-center justify-center gap-2"
               onClick={onCopy}
             >
               Copy Link

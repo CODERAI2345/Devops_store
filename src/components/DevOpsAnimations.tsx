@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'motion/react';
-import { Server, CheckCircle2, Loader2, Container, Terminal as TerminalIcon, ShieldAlert, Cpu, Check, Activity, Rocket, Beaker, FileCode, Globe, Network } from 'lucide-react';
+import { Server, CheckCircle2, Loader2, Container, Terminal as TerminalIcon, ShieldAlert, Cpu, Check, Activity, Rocket, Beaker, FileCode, Globe, Network, Play, Pause, RotateCcw } from 'lucide-react';
 import { AlbIcon, Ec2Icon } from './AwsIcons';
 
 // =====================================================================
@@ -135,77 +135,443 @@ export const K8sPods = () => {
 };
 
 // =====================================================================
-// 2) LINUX TERMINAL LOG-SEARCH ANIMATION
+// 2) KUBERNETES TERMINAL SEQUENTIAL COMMANDS & OUTPUT ANIMATION
 // =====================================================================
 
-export const Terminal = () => {
-  const lines = [
-    { text: "kops create cluster --zones=us-east-1c useast1.dev.k8s.local", type: 'cmd' },
-    { text: "I0906 14:14:32.181284 1234 create_cluster.go:123] Using SSH public key", type: 'out' },
-    { text: "I0906 14:14:33.204592 1234 subnets.go:184] Assigned CIDR 172.20.32.0/19", type: 'out' },
-    { text: "Cluster is created.", type: 'success' },
-    { text: "kubectl get nodes", type: 'cmd' },
-    { text: "NAME               STATUS   ROLES    AGE   VERSION", type: 'out' },
-    { text: "ip-172-20-35-1.ec2 Ready    master   2m    v1.27.3", type: 'out' },
-    { text: "ip-172-20-40-2.ec2 Ready    node     1m    v1.27.3", type: 'out' },
-  ];
+interface TerminalOutputLine {
+  text: string;
+  tone?: 'out' | 'success' | 'err' | 'yaml' | 'header';
+}
 
-  const [visibleLines, setVisibleLines] = useState<number>(0);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
+interface TerminalCommandStep {
+  num: string;
+  cmd: string;
+  note: string;
+  outputs: TerminalOutputLine[];
+}
+
+const K8S_TERMINAL_STEPS: TerminalCommandStep[] = [
+  {
+    num: "01",
+    cmd: "k run web --image=nginx --dry-run=client -o yaml",
+    note: "Generate YAML instead of writing it from scratch",
+    outputs: [
+      { text: "apiVersion: v1", tone: "yaml" },
+      { text: "kind: Pod", tone: "yaml" },
+      { text: "metadata:", tone: "yaml" },
+      { text: "  name: web", tone: "yaml" },
+      { text: "spec:", tone: "yaml" },
+      { text: "  containers:", tone: "yaml" },
+      { text: "  - image: nginx", tone: "yaml" },
+      { text: "    name: web", tone: "yaml" },
+    ],
+  },
+  {
+    num: "02",
+    cmd: "k create deploy web --image=nginx --replicas=3",
+    note: "Deployment in one line",
+    outputs: [
+      { text: "deployment.apps/web created", tone: "success" },
+    ],
+  },
+  {
+    num: "03",
+    cmd: "k expose deploy web --port=80 --target-port=8080",
+    note: "Service with the right selector, no typos",
+    outputs: [
+      { text: "service/web exposed", tone: "success" },
+    ],
+  },
+  {
+    num: "04",
+    cmd: "k set image deploy/web nginx=nginx:1.27",
+    note: "Rolling update without opening an editor",
+    outputs: [
+      { text: "deployment.apps/web image updated", tone: "success" },
+    ],
+  },
+  {
+    num: "05",
+    cmd: "k rollout undo deploy/web",
+    note: "Instant rollback to the previous revision",
+    outputs: [
+      { text: "deployment.apps/web rolled back", tone: "success" },
+    ],
+  },
+  {
+    num: "06",
+    cmd: "k explain pod.spec.containers --recursive",
+    note: "The docs, inside your terminal",
+    outputs: [
+      { text: "KIND:     Pod", tone: "header" },
+      { text: "VERSION:  v1", tone: "header" },
+      { text: "FIELD:    containers <[]Container>", tone: "yaml" },
+      { text: "FIELDS:", tone: "header" },
+      { text: "  args       <[]string>", tone: "out" },
+      { text: "  command    <[]string>", tone: "out" },
+      { text: "  env        <[]EnvVar>", tone: "out" },
+      { text: "  image      <string>", tone: "out" },
+      { text: "  ports      <[]ContainerPort>", tone: "out" },
+    ],
+  },
+  {
+    num: "07",
+    cmd: "k logs web-7d9f -p",
+    note: "Logs from the crashed container, not the new one",
+    outputs: [
+      { text: "2026/12/07 03:18:04 [emerg] 1#1: bind() to 0.0.0.0:80 failed (98: Address in use)", tone: "err" },
+      { text: "nginx: [emerg] still could not bind() — container exited (code 1)", tone: "err" },
+    ],
+  },
+  {
+    num: "08",
+    cmd: "k top pod --sort-by=memory",
+    note: "Find the memory hog fast",
+    outputs: [
+      { text: "NAME             CPU(cores)   MEMORY(bytes)", tone: "header" },
+      { text: "web-7d9f-x82kp   42m          286Mi", tone: "yaml" },
+      { text: "api-5c4b-91lmq   18m          142Mi", tone: "out" },
+      { text: "web-7d9f-3m4rt   11m          64Mi", tone: "out" },
+    ],
+  },
+  {
+    num: "09",
+    cmd: "k auth can-i list pods --as=jane -n dev",
+    note: "Test RBAC before the grader does",
+    outputs: [
+      { text: "yes", tone: "success" },
+    ],
+  },
+  {
+    num: "10",
+    cmd: "k drain node01 --ignore-daemonsets",
+    note: "Safe node maintenance",
+    outputs: [
+      { text: "node/node01 cordoned", tone: "out" },
+      { text: "evicting pod default/web-7d9f-x82kp", tone: "out" },
+      { text: "evicting pod default/web-7d9f-3m4rt", tone: "out" },
+      { text: "node/node01 drained", tone: "success" },
+    ],
+  },
+  {
+    num: "11",
+    cmd: 'export do="--dry-run=client -o yaml" && k run web --image=nginx $do',
+    note: "Shortcut variable for instant YAML generation",
+    outputs: [
+      { text: "apiVersion: v1", tone: "yaml" },
+      { text: "kind: Pod", tone: "yaml" },
+      { text: "metadata:", tone: "yaml" },
+      { text: "  name: web", tone: "yaml" },
+      { text: "spec:", tone: "yaml" },
+      { text: "  containers:", tone: "yaml" },
+      { text: "  - image: nginx", tone: "yaml" },
+      { text: "✓ All 11 Kubernetes commands completed", tone: "success" },
+    ],
+  },
+];
+
+function renderHighlightedCmd(cmd: string) {
+  const tokens = cmd.split(/(\s+)/);
+  let cmdWordCount = 0;
+  let afterAnd = false;
+
+  return tokens.map((token, idx) => {
+    if (/^\s+$/.test(token)) return <span key={idx}>{token}</span>;
+
+    if (token === "&&") {
+      afterAnd = true;
+      cmdWordCount = 0;
+      return (
+        <span key={idx} className="text-slate-400">
+          {token}
+        </span>
+      );
+    }
+
+    if (token.startsWith("-") || token === "$do") {
+      return (
+        <span key={idx} className="text-sky-400">
+          {token}
+        </span>
+      );
+    }
+
+    if (token.startsWith('do="') || token.includes('="') || token.endsWith('"')) {
+      return (
+        <span key={idx} className="text-emerald-300">
+          {token}
+        </span>
+      );
+    }
+
+    cmdWordCount++;
+    const isVerb =
+      cmdWordCount === 1 ||
+      (cmdWordCount === 2 && !afterAnd) ||
+      (cmdWordCount === 2 && afterAnd) ||
+      (cmdWordCount === 3 &&
+        ["deploy", "image", "undo", "can-i", "pod"].includes(token));
+
+    if (isVerb) {
+      return (
+        <span key={idx} className="text-emerald-400 font-semibold">
+          {token}
+        </span>
+      );
+    }
+
+    return (
+      <span key={idx} className="text-slate-100">
+        {token}
+      </span>
+    );
+  });
+}
+
+interface CompletedEntry {
+  stepIndex: number;
+  visibleOutputs: number;
+}
+
+export const Terminal = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, { once: true, margin: "-40px" });
+
+  const [completed, setCompleted] = useState<CompletedEntry[]>([]);
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [typedChars, setTypedChars] = useState<number>(0);
+  const [phase, setPhase] = useState<'typing' | 'output' | 'done'>('typing');
+  const [activeOutputs, setActiveOutputs] = useState<number>(0);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [cycle, setCycle] = useState<number>(0);
+
+  const handleReplay = () => {
+    setCompleted([]);
+    setActiveIndex(0);
+    setTypedChars(0);
+    setActiveOutputs(0);
+    setPhase('typing');
+    setIsPaused(false);
+    setCycle((c) => c + 1);
+  };
 
   useEffect(() => {
-    if (!isInView) return;
-    let currentLine = 0;
-    const interval = setInterval(() => {
-      currentLine++;
-      setVisibleLines(currentLine);
-      if (currentLine >= lines.length) {
-        clearInterval(interval);
+    if (!isInView || isPaused) return;
+
+    const step = K8S_TERMINAL_STEPS[activeIndex];
+    if (!step) return;
+
+    let timer: ReturnType<typeof setTimeout>;
+
+    if (phase === 'typing') {
+      if (typedChars < step.cmd.length) {
+        timer = setTimeout(() => {
+          setTypedChars((c) => c + 1);
+        }, 22);
+      } else {
+        timer = setTimeout(() => {
+          setPhase('output');
+          setActiveOutputs(0);
+        }, 220);
       }
-    }, 600); // 600ms per line
-    return () => clearInterval(interval);
-  }, [isInView]);
+    } else if (phase === 'output') {
+      if (activeOutputs < step.outputs.length) {
+        timer = setTimeout(() => {
+          setActiveOutputs((o) => o + 1);
+        }, 145);
+      } else {
+        timer = setTimeout(() => {
+          setCompleted((prev) => [
+            ...prev,
+            { stepIndex: activeIndex, visibleOutputs: step.outputs.length },
+          ]);
+
+          if (activeIndex < K8S_TERMINAL_STEPS.length - 1) {
+            setActiveIndex((i) => i + 1);
+            setTypedChars(0);
+            setActiveOutputs(0);
+            setPhase('typing');
+          } else {
+            setPhase('done');
+          }
+        }, 680);
+      }
+    } else if (phase === 'done') {
+      timer = setTimeout(() => {
+        setCompleted([]);
+        setActiveIndex(0);
+        setTypedChars(0);
+        setActiveOutputs(0);
+        setPhase('typing');
+        setCycle((c) => c + 1);
+      }, 3600);
+    }
+
+    return () => clearTimeout(timer);
+  }, [isInView, isPaused, activeIndex, typedChars, phase, activeOutputs, cycle]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [completed.length, typedChars, activeOutputs, phase]);
+
+  const currentStep = K8S_TERMINAL_STEPS[activeIndex];
+  const currentNum = phase === 'done' ? K8S_TERMINAL_STEPS.length : activeIndex + 1;
 
   return (
-    <div ref={ref} className="mx-auto w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/10 bg-[#090d20] shadow-2xl relative">
-      <div className="flex h-8 w-full items-center gap-1.5 border-b border-white/10 bg-[#12182b] px-4">
-        <div className="h-2.5 w-2.5 rounded-full bg-red-500" />
-        <div className="h-2.5 w-2.5 rounded-full bg-yellow-500" />
-        <div className="h-2.5 w-2.5 rounded-full bg-green-500" />
-        <div className="ml-2 text-[10px] text-slate-500 font-mono">bash - admin@devops-store</div>
+    <div
+      ref={containerRef}
+      className="mx-auto w-full max-w-[600px] overflow-hidden rounded-2xl border border-white/10 bg-[#0d1117] shadow-2xl relative"
+    >
+      {/* Terminal Window Titlebar */}
+      <div className="flex h-10 w-full items-center justify-between border-b border-white/10 bg-[#161b22] px-4">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <div className="h-2.5 w-2.5 rounded-full bg-[#ff5f56] shrink-0" />
+          <div className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e] shrink-0" />
+          <div className="h-2.5 w-2.5 rounded-full bg-[#27c93f] shrink-0" />
+          <div className="ml-2.5 text-[11px] text-slate-400 font-mono truncate">
+            devops@k8s-lab: ~ (alias k=kubectl)
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono font-semibold text-emerald-300">
+            {String(currentNum).padStart(2, '0')}/{K8S_TERMINAL_STEPS.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => setIsPaused((p) => !p)}
+            title={isPaused ? "Resume animation" : "Pause animation"}
+            aria-label={isPaused ? "Resume terminal animation" : "Pause terminal animation"}
+            className="flex h-6 w-6 items-center justify-center rounded-md border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+          >
+            {isPaused ? <Play size={11} /> : <Pause size={11} />}
+          </button>
+          <button
+            type="button"
+            onClick={handleReplay}
+            title="Replay from command 01"
+            aria-label="Replay terminal animation"
+            className="flex h-6 w-6 items-center justify-center rounded-md border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+          >
+            <RotateCcw size={11} />
+          </button>
+        </div>
       </div>
-      <div className="p-4 font-mono text-[11px] leading-relaxed">
-        {lines.map((line, i) => {
-          if (i >= visibleLines) return null;
+
+      {/* Scrollable Terminal Output Viewport */}
+      <div
+        ref={scrollRef}
+        className="h-[370px] sm:h-[410px] overflow-y-auto custom-scrollbar px-4 py-4 font-mono text-[11px] sm:text-[12px] leading-relaxed space-y-3.5"
+      >
+        {/* Completed Commands & Their Outputs */}
+        {completed.map((entry) => {
+          const step = K8S_TERMINAL_STEPS[entry.stepIndex];
           return (
-            <motion.div 
-              key={i} 
-              className="mb-1"
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              {line.type === 'cmd' ? (
-                <span className="text-slate-300">
-                  <span className="text-green-400 mr-2">$</span>
-                  {line.text}
+            <div key={`${cycle}-${step.num}`} className="space-y-1">
+              <div className="flex items-start gap-2.5">
+                <span className="text-[10px] text-slate-500 select-none pt-[2px] shrink-0">
+                  {step.num}
                 </span>
-              ) : line.type === 'success' ? (
-                <span className="text-green-400 font-semibold">{line.text}</span>
-              ) : (
-                <span className="text-slate-500">{line.text}</span>
-              )}
-            </motion.div>
+                <div className="min-w-0 flex-1 break-words">
+                  <span className="text-slate-400 mr-1.5 select-none">$</span>
+                  {renderHighlightedCmd(step.cmd)}
+                  <div className="text-[10.5px] text-slate-500 font-sans mt-0.5">
+                    {step.note}
+                  </div>
+                </div>
+              </div>
+
+              <div className="ml-6 rounded-lg bg-[#161b22]/80 border border-white/5 px-3 py-2 space-y-0.5 overflow-x-auto">
+                {step.outputs.map((out, oIdx) => (
+                  <div
+                    key={oIdx}
+                    className={`whitespace-pre text-[11px] ${
+                      out.tone === 'success'
+                        ? 'text-emerald-400 font-semibold'
+                        : out.tone === 'err'
+                        ? 'text-rose-400'
+                        : out.tone === 'yaml'
+                        ? 'text-sky-300'
+                        : out.tone === 'header'
+                        ? 'text-slate-300 font-semibold'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    {out.text}
+                  </div>
+                ))}
+              </div>
+            </div>
           );
         })}
-        {visibleLines < lines.length && (
-           <motion.span 
-             animate={{ opacity: [1, 0] }} 
-             transition={{ repeat: Infinity, duration: 0.8 }} 
-             className="inline-block w-2 h-3 bg-slate-400 ml-1 translate-y-[2px]" 
-           />
+
+        {/* Currently Animating Command */}
+        {phase !== 'done' && currentStep && (
+          <div className="space-y-1">
+            <div className="flex items-start gap-2.5">
+              <span className="text-[10px] text-emerald-400 font-semibold select-none pt-[2px] shrink-0">
+                {currentStep.num}
+              </span>
+              <div className="min-w-0 flex-1 break-words">
+                <span className="text-emerald-400 mr-1.5 select-none">$</span>
+                {renderHighlightedCmd(currentStep.cmd.slice(0, typedChars))}
+                {phase === 'typing' && (
+                  <motion.span
+                    animate={{ opacity: [1, 0] }}
+                    transition={{ repeat: Infinity, duration: 0.65 }}
+                    className="inline-block w-2 h-3.5 bg-emerald-400 ml-0.5 align-middle"
+                  />
+                )}
+                {phase === 'output' && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.2 }}
+                    className="text-[10.5px] text-slate-500 font-sans mt-0.5"
+                  >
+                    {currentStep.note}
+                  </motion.div>
+                )}
+              </div>
+            </div>
+
+            {phase === 'output' && activeOutputs > 0 && (
+              <div className="ml-6 rounded-lg bg-[#161b22]/90 border border-emerald-500/20 px-3 py-2 space-y-0.5 overflow-x-auto">
+                {currentStep.outputs.slice(0, activeOutputs).map((out, oIdx) => (
+                  <motion.div
+                    key={oIdx}
+                    initial={{ opacity: 0, x: -4 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.16 }}
+                    className={`whitespace-pre text-[11px] ${
+                      out.tone === 'success'
+                        ? 'text-emerald-400 font-semibold'
+                        : out.tone === 'err'
+                        ? 'text-rose-400'
+                        : out.tone === 'yaml'
+                        ? 'text-sky-300'
+                        : out.tone === 'header'
+                        ? 'text-slate-300 font-semibold'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    {out.text}
+                  </motion.div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
+      </div>
+
+      {/* Bottom Pro-Tip Banner (from screenshot) */}
+      <div className="border-t border-white/10 bg-[#0b0f14] px-4 py-2.5">
+        <div className="rounded-lg border border-dashed border-emerald-500/40 bg-emerald-500/5 px-3 py-1.5 font-mono text-[10.5px] text-emerald-400 overflow-x-auto whitespace-nowrap no-scrollbar">
+          $ export do=&quot;--dry-run=client -o yaml&quot; <span className="text-slate-500"># then: k run web --image=nginx $do</span>
+        </div>
       </div>
     </div>
   );

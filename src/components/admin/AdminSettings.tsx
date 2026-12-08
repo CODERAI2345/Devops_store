@@ -85,10 +85,10 @@ export default function AdminSettings({ onExportData }: AdminSettingsProps) {
 
           <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
             <div className="flex items-center gap-2 text-emerald-400 font-semibold">
-              <CheckCircle className="w-3.5 h-3.5" /> No Credential Exposure
+              <CheckCircle className="w-3.5 h-3.5" /> Passwordless Email-Only Access
             </div>
             <p className="text-slate-400 text-[11px] leading-relaxed">
-              Passwords, session hashes, and sensitive authentication secrets are blocked from the analytics dashboard.
+              Users access the library using only their validated email ID—no passwords, secret keys, or third-party credentials are stored.
             </p>
           </div>
 

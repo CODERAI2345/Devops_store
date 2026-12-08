@@ -221,15 +221,15 @@ export function ReelsVideoFeedModal({
 
   return (
     <div
-      className="md:hidden fixed inset-0 z-[250] bg-black flex items-center justify-center overflow-hidden animate-in fade-in duration-200 select-none"
+      className="md:hidden fixed inset-0 z-[250] bg-[#0E1F18] flex items-center justify-center overflow-hidden animate-in fade-in duration-200 select-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/90 pointer-events-none" />
+      <div className="absolute inset-0 bg-[#0E1F18]/95 pointer-events-none" />
 
       {/* TOP BAR / CONTROLS - FIXED ON TOP */}
-      <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 py-3.5 sm:py-4 bg-gradient-to-b from-black/90 via-black/50 to-transparent pointer-events-auto">
+      <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 py-3.5 sm:py-4 bg-gradient-to-b from-[#0E1F18]/95 via-[#0E1F18]/60 to-transparent pointer-events-auto">
         {/* Filter Pills */}
         <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-w-[calc(100%-120px)] sm:max-w-none">
           <button
@@ -240,8 +240,8 @@ export function ReelsVideoFeedModal({
             }}
             className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
               filter === "all"
-                ? "bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-lg shadow-pink-500/30 scale-105"
-                : "bg-white/10 hover:bg-white/20 text-white/80 border border-white/10"
+                ? "bg-[#A3F069] text-[#0E1F18] shadow-md scale-105"
+                : "bg-[#FFFFFF]/10 hover:bg-[#FFFFFF]/20 text-[#FFFFFF]/85 border border-[#C9D6CC]/25"
             }`}
           >
             <Flame className="w-3.5 h-3.5" />
@@ -256,8 +256,8 @@ export function ReelsVideoFeedModal({
             }}
             className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
               filter === "reels"
-                ? "bg-gradient-to-r from-pink-600 via-rose-500 to-purple-600 text-white shadow-lg shadow-pink-500/30 scale-105"
-                : "bg-white/10 hover:bg-white/20 text-white/80 border border-white/10"
+                ? "bg-[#A3F069] text-[#0E1F18] shadow-md scale-105"
+                : "bg-[#FFFFFF]/10 hover:bg-[#FFFFFF]/20 text-[#FFFFFF]/85 border border-[#C9D6CC]/25"
             }`}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-3.5 h-3.5">
@@ -276,8 +276,8 @@ export function ReelsVideoFeedModal({
             }}
             className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
               filter === "shorts"
-                ? "bg-red-600 text-white shadow-lg shadow-red-600/30 scale-105"
-                : "bg-white/10 hover:bg-white/20 text-white/80 border border-white/10"
+                ? "bg-[#A3F069] text-[#0E1F18] shadow-md scale-105"
+                : "bg-[#FFFFFF]/10 hover:bg-[#FFFFFF]/20 text-[#FFFFFF]/85 border border-[#C9D6CC]/25"
             }`}
           >
             <Film className="w-3.5 h-3.5" />
@@ -293,8 +293,8 @@ export function ReelsVideoFeedModal({
               }}
               className={`hidden sm:flex px-3 py-1.5 rounded-full text-xs font-bold transition-all items-center gap-1.5 shrink-0 ${
                 filter === "yt"
-                  ? "bg-red-500 text-white shadow-lg shadow-red-500/30 scale-105"
-                  : "bg-white/10 hover:bg-white/20 text-white/80 border border-white/10"
+                  ? "bg-[#A3F069] text-[#0E1F18] shadow-md scale-105"
+                  : "bg-[#FFFFFF]/10 hover:bg-[#FFFFFF]/20 text-[#FFFFFF]/85 border border-[#C9D6CC]/25"
               }`}
             >
               <Play className="w-3.5 h-3.5" />
@@ -692,24 +692,24 @@ export function ReelsVideoFeedModal({
       {/* INFO SHEET / SLIDE-UP DRAWER */}
       {showInfoSheet && currentItem && (
         <div
-          className="fixed inset-0 z-[280] bg-black/70 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[280] bg-[#0E1F18]/70 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200"
           onClick={() => setShowInfoSheet(false)}
         >
           <div
-            className="w-full max-w-lg max-h-[80vh] bg-[#0c101c] border border-white/15 rounded-t-3xl sm:rounded-2xl p-6 flex flex-col shadow-2xl animate-in slide-in-from-bottom duration-300 overflow-hidden"
+            className="w-full max-w-lg max-h-[80vh] bg-[#FFFFFF] text-[#0E1F18] border border-[#C9D6CC] rounded-t-3xl sm:rounded-2xl p-6 flex flex-col shadow-2xl animate-in slide-in-from-bottom duration-300 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Sheet Handle */}
-            <div className="w-12 h-1.5 rounded-full bg-white/20 mx-auto mb-4 sm:hidden" />
+            <div className="w-12 h-1.5 rounded-full bg-[#C9D6CC] mx-auto mb-4 sm:hidden" />
 
-            <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
+            <div className="flex items-center justify-between border-b border-[#C9D6CC] pb-4 mb-4">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-pink-400" />
-                <h4 className="text-base font-bold text-white">Reel Details & Notes</h4>
+                <Sparkles className="w-5 h-5 text-[#0B6B4A]" />
+                <h4 className="text-base font-bold text-[#0E1F18]">Reel Details & Notes</h4>
               </div>
               <button
                 onClick={() => setShowInfoSheet(false)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
+                className="w-8 h-8 rounded-full bg-[#E4ECE5] hover:bg-[#0E1F18] text-[#0E1F18] hover:text-[#FFFFFF] flex items-center justify-center transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -717,21 +717,21 @@ export function ReelsVideoFeedModal({
 
             <div className="overflow-y-auto space-y-4 pr-1 custom-scrollbar">
               <div>
-                <span className="text-xs uppercase tracking-wider text-pink-400 font-bold">Title</span>
-                <p className="text-sm font-semibold text-white mt-1">{currentItem.title}</p>
+                <span className="text-xs uppercase tracking-wider text-[#0B6B4A] font-bold">Title</span>
+                <p className="text-sm font-semibold text-[#0E1F18] mt-1">{currentItem.title}</p>
               </div>
 
               {currentItem.author && (
                 <div>
-                  <span className="text-xs uppercase tracking-wider text-white/50 font-bold">Author</span>
-                  <p className="text-sm text-white/80 mt-1">{currentItem.author}</p>
+                  <span className="text-xs uppercase tracking-wider text-[#46594F] font-bold">Author</span>
+                  <p className="text-sm text-[#0E1F18] mt-1">{currentItem.author}</p>
                 </div>
               )}
 
               {currentItem.description && (
                 <div>
-                  <span className="text-xs uppercase tracking-wider text-white/50 font-bold">Notes / Description</span>
-                  <p className="text-sm text-white/70 mt-1 whitespace-pre-wrap leading-relaxed">
+                  <span className="text-xs uppercase tracking-wider text-[#46594F] font-bold">Notes / Description</span>
+                  <p className="text-sm text-[#46594F] mt-1 whitespace-pre-wrap leading-relaxed">
                     {currentItem.description}
                   </p>
                 </div>
@@ -739,12 +739,12 @@ export function ReelsVideoFeedModal({
 
               {Array.isArray((currentItem as any).tags) && (currentItem as any).tags.length > 0 && (
                 <div>
-                  <span className="text-xs uppercase tracking-wider text-white/50 font-bold">Tags</span>
+                  <span className="text-xs uppercase tracking-wider text-[#46594F] font-bold">Tags</span>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {(currentItem as any).tags.map((t: string, i: number) => (
                       <span
                         key={i}
-                        className="text-xs px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30 font-medium"
+                        className="text-xs px-2.5 py-1 rounded-full bg-[#E4ECE5] text-[#0B6B4A] border border-[#C9D6CC] font-medium"
                       >
                         #{t.replace(/^#/, "")}
                       </span>
@@ -759,7 +759,7 @@ export function ReelsVideoFeedModal({
                     onCopy(currentItem);
                     setShowInfoSheet(false);
                   }}
-                  className="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/10 transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 py-2.5 rounded-xl bg-[#F3F6F1] hover:bg-[#E4ECE5] text-[#0E1F18] font-semibold text-xs border border-[#C9D6CC] transition-colors flex items-center justify-center gap-2"
                 >
                   <Share2 className="w-4 h-4" /> Copy Link
                 </button>
@@ -769,7 +769,7 @@ export function ReelsVideoFeedModal({
                     href={currentItem.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 text-center"
+                    className="flex-1 py-2.5 rounded-xl bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold text-xs transition-colors flex items-center justify-center gap-2 text-center"
                   >
                     <ExternalLink className="w-4 h-4" /> Open Source
                   </a>

@@ -32,8 +32,6 @@ interface AdminLayoutProps {
   onNavigateHome: () => void;
   onExportData: () => void;
   renderLinkManagerContent?: () => React.ReactNode;
-  isAdminAuth?: boolean;
-  onSecretLoginSuccess?: () => void;
 }
 
 export default function AdminLayout({
@@ -41,17 +39,14 @@ export default function AdminLayout({
   onNavigateHome,
   onExportData,
   renderLinkManagerContent,
-  isAdminAuth,
-  onSecretLoginSuccess,
 }: AdminLayoutProps) {
-  const { user, profile, logout, openAuthModal } = useAuth();
+  const { user, profile, enterWithEmail, clearEmail } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [showSecretKeyInput, setShowSecretKeyInput] = useState(false);
-  const [secretEmail, setSecretEmail] = useState('');
-  const [secretKey, setSecretKey] = useState('');
-  const [secretError, setSecretError] = useState('');
+  const [adminEmailInput, setAdminEmailInput] = useState(user?.email || '');
+  const [adminEmailError, setAdminEmailError] = useState('');
+  const [submittingEmail, setSubmittingEmail] = useState(false);
 
   // Determine initial active tab from current URL path
   const getTabFromPath = (path: string): string => {
@@ -80,31 +75,26 @@ export default function AdminLayout({
     }
   };
 
-  // Check if current user is an authorized admin
-  const userIsAdmin = (user && isUserAdmin(user.email, profile?.role)) || Boolean(isAdminAuth);
+  // Check if current email belongs to an authorized admin
+  const userIsAdmin = Boolean(user?.email && isUserAdmin(user.email, profile?.role));
 
-  const handleSecretAuthenticate = () => {
-    setSecretError('');
-    const envEmail = (import.meta.env.VITE_ADMIN_EMAIL || 'admin@gmail.com').trim().toLowerCase();
-    const envPass = (import.meta.env.VITE_ADMIN_PASSWORD || '26081998').trim();
-    const acceptedEmails = [envEmail, 'admin@gmail.com', 'kailashee042@gmail.com'];
-    
-    const inputEmail = secretEmail.trim().toLowerCase();
-    const inputPass = secretKey.trim();
-
-    if (!inputEmail || !inputPass) {
-      setSecretError('Please provide both administrator email and secret key.');
+  const handleAdminEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAdminEmailError('');
+    setSubmittingEmail(true);
+    const result = await enterWithEmail(adminEmailInput);
+    setSubmittingEmail(false);
+    if (!result.ok) {
+      setAdminEmailError(result.error || 'Please enter a valid email ID.');
       return;
     }
-
-    if (acceptedEmails.includes(inputEmail) && (inputPass === envPass || inputPass === '26081998')) {
-      if (onSecretLoginSuccess) onSecretLoginSuccess();
-    } else {
-      setSecretError('Invalid admin email or secret key. Access denied.');
+    const normalized = adminEmailInput.trim().toLowerCase();
+    if (!isUserAdmin(normalized)) {
+      setAdminEmailError('That email ID does not have admin access.');
     }
   };
 
-  // If NOT authorized as admin, show elegant 403 Access Denied screen
+  // If NOT authorized as admin, show Email-ID-only admin access prompt (no passwords)
   if (!userIsAdmin) {
     return (
       <div className="min-h-screen bg-[#070913] text-white flex items-center justify-center p-6 relative overflow-hidden font-sans">
@@ -117,104 +107,61 @@ export default function AdminLayout({
 
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold uppercase tracking-wider">
-              403 • Access Restricted
+              Admin Email Required
             </div>
             <h1 className="text-2xl font-bold text-white tracking-tight">
-              Admin Privileges Required
+              Enter Authorized Admin Email
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              This area is strictly restricted to authorized platform administrators. You are currently signed in as{' '}
+              This console is restricted to authorized administrator emails. Current email:{' '}
               <span className="text-white font-mono font-medium">
-                {user?.email || profile?.name || 'Not signed in'}
+                {user?.email || 'None entered'}
               </span>
               .
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 text-[11px] text-slate-400 text-left space-y-1">
-            <span className="font-semibold text-slate-300 block">Authorized Administrative Roles:</span>
-            <span>• Platform Admin (Role: "admin", Full telemetry, user directory, access logs)</span>
-          </div>
-
-          {showSecretKeyInput ? (
-            <div className="space-y-3 pt-2 text-left">
-              {secretError && (
-                <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
-                  {secretError}
-                </div>
-              )}
-              <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Admin Email</label>
-                <input
-                  type="email"
-                  value={secretEmail}
-                  onChange={(e) => setSecretEmail(e.target.value)}
-                  placeholder="admin@gmail.com"
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-fuchsia-500"
-                />
+          <form onSubmit={handleAdminEmailSubmit} className="space-y-3 pt-1 text-left" noValidate>
+            {adminEmailError && (
+              <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs" role="alert">
+                {adminEmailError}
               </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Secret Key</label>
-                <input
-                  type="password"
-                  value={secretKey}
-                  onChange={(e) => setSecretKey(e.target.value)}
-                  placeholder="Enter secret key..."
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-fuchsia-500"
-                  onKeyDown={(e) => e.key === 'Enter' && handleSecretAuthenticate()}
-                />
-              </div>
-              <div className="flex gap-2 pt-1">
-                <button
-                  onClick={handleSecretAuthenticate}
-                  className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-semibold text-xs transition-all cursor-pointer"
-                >
-                  Authenticate Key
-                </button>
-                <button
-                  onClick={() => setShowSecretKeyInput(false)}
-                  className="px-3 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 text-xs transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
+            )}
+            <div>
+              <label htmlFor="admin-email-input" className="block text-xs font-medium text-slate-400 mb-1">
+                Admin Email ID
+              </label>
+              <input
+                id="admin-email-input"
+                type="email"
+                autoComplete="email"
+                maxLength={254}
+                required
+                value={adminEmailInput}
+                onChange={(e) => {
+                  setAdminEmailInput(e.target.value);
+                  if (adminEmailError) setAdminEmailError('');
+                }}
+                placeholder="admin@company.com"
+                className="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-fuchsia-500"
+              />
             </div>
-          ) : (
-            <div className="flex flex-col gap-2.5 pt-2">
-              {!user ? (
-                <button
-                  onClick={() => openAuthModal('login', 'Please sign in with your administrator account.')}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-semibold text-sm transition-all shadow-lg shadow-fuchsia-900/30 cursor-pointer"
-                >
-                  Sign In as Admin
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    logout();
-                    openAuthModal('login', 'Please sign in with your administrator credentials.');
-                  }}
-                  className="w-full py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-white font-semibold text-sm transition-all border border-white/10 cursor-pointer"
-                >
-                  Switch Account
-                </button>
-              )}
+            <button
+              type="submit"
+              disabled={submittingEmail}
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 disabled:opacity-60 text-white font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+            >
+              {submittingEmail ? 'Checking...' : 'Continue with Admin Email'}
+            </button>
+          </form>
 
-              <button
-                onClick={() => setShowSecretKeyInput(true)}
-                className="w-full py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 text-xs font-medium transition-colors border border-white/5 cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                Enter Admin Secret Key
-              </button>
-
-              <button
-                onClick={onNavigateHome}
-                className="w-full py-2.5 rounded-xl text-slate-400 hover:text-white text-xs font-medium transition-colors cursor-pointer"
-              >
-                Return to DevOpsStore Library
-              </button>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={onNavigateHome}
+            className="w-full py-2 rounded-xl text-slate-400 hover:text-white text-xs font-medium transition-colors cursor-pointer"
+          >
+            Return to DevOpsStore Library
+          </button>
         </div>
       </div>
     );
@@ -242,7 +189,6 @@ export default function AdminLayout({
       {/* MOBILE TOP NAVBAR */}
       <div className="md:hidden flex items-center justify-between p-4 border-b border-white/10 bg-[#0c1020]/90 backdrop-blur-xl sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <LogoIcon size={30} />
           <div>
             <div className="text-sm font-bold leading-none flex items-center gap-2">
               DevOpsStore <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">ADMIN</span>
@@ -267,7 +213,6 @@ export default function AdminLayout({
         <div>
           <div className="p-6 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <LogoIcon size={36} />
               <div>
                 <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
                   DevOpsStore
@@ -321,7 +266,7 @@ export default function AdminLayout({
                 {profile?.name || (user?.email ? user.email.split('@')[0] : 'Administrator')}
               </div>
               <div className="text-[10px] text-slate-400 truncate font-mono">
-                {user?.email || secretEmail || 'admin@devopsstore'}
+                {user?.email || 'admin@devopsstore'}
               </div>
             </div>
           </div>
@@ -336,9 +281,9 @@ export default function AdminLayout({
               <ArrowLeft className="w-3.5 h-3.5" /> Library
             </button>
             <button
-              onClick={() => logout()}
+              onClick={() => clearEmail()}
               className="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-medium transition-colors cursor-pointer border border-red-500/20 flex items-center gap-1"
-              title="Logout"
+              title="Clear active email"
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>

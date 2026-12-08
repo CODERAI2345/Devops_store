@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { HubDB, ItemType, HubItem } from "../types";
-import { db, auth } from "../firebase";
+import { db } from "../firebase";
 import { SEED_THREADS_ITEMS } from "../data/seedThreads";
 import { isThreadsUrl, isInstagramReelUrl, ytPlaylistId } from "../utils";
 import {
@@ -27,35 +27,21 @@ interface FirestoreErrorInfo {
   error: string;
   operationType: OperationType;
   path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  }
+  userEmail?: string | null;
 }
 
 function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  let userEmail: string | null = null;
+  try {
+    userEmail = localStorage.getItem("devops_store_user_email_v1");
+  } catch {
+    userEmail = null;
+  }
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo: auth.currentUser?.providerData?.map(provider => ({
-        providerId: provider.providerId,
-        email: provider.email,
-      })) || []
-    },
+    userEmail,
     operationType,
-    path
+    path,
   };
   console.error('Firestore Error: ', JSON.stringify(errInfo));
   return errInfo;

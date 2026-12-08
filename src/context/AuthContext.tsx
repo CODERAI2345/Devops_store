@@ -1,645 +1,348 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
-import {
-  User,
-  GoogleAuthProvider,
-  GithubAuthProvider,
-  signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  updateProfile,
-  signOut,
-  onAuthStateChanged,
-} from 'firebase/auth';
-import {
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  collection,
-  query,
-  where,
-  onSnapshot,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { auth, db, googleProvider, githubProvider } from '../firebase';
-import { UserProfile } from '../types';
-import { analyticsEvents } from '../lib/posthog';
-import { logActivityEvent, logAccessEvent, isUserAdmin } from '../lib/adminAnalytics';
-import {
-  getSavedLocalSession,
-  getSavedLocalProfile,
-  saveLocalSession,
-  clearLocalSession,
-} from '../authUtils';
+import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from "react";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../firebase";
+import { UserProfile } from "../types";
+import { isUserAdmin, logAccessEvent, logActivityEvent } from "../lib/adminAnalytics";
 
-export interface UserBookmarkRecord {
-  [key: string]: any;
-  has: (id: string | number) => boolean;
+export interface EmailUser {
+  uid: string;
+  email: string;
+  displayName: string;
 }
 
 export interface AuthContextType {
-  user: User | null;
+  email: string | null;
+  user: EmailUser | null;
   profile: UserProfile | null;
   loading: boolean;
-  isAuthModalOpen: boolean;
-  authModalMode: 'login' | 'signup';
-  authModalMsg: string | null;
-  authModalReason?: string;
-  openAuthModal: (mode?: 'login' | 'signup' | string, message?: string) => void;
-  closeAuthModal: () => void;
-  signInWithGoogle: () => Promise<User | void>;
-  signInWithGoogleRedirect?: () => Promise<void>;
-  signInWithGithub: () => Promise<User | void>;
-  signInWithEmail: (email: string, pass: string) => Promise<User>;
-  signUpWithEmail: (name: string, email: string, pass: string) => Promise<User>;
-  signInWithDevAccount?: (email?: string, name?: string) => Promise<User>;
-  signInWithPhone?: (mobile: string, pass: string) => Promise<void>;
-  signUpWithPhone?: (name: string, mobile: string, pass: string) => Promise<void>;
-  loginWithGoogle?: () => Promise<User | void>;
-  loginWithGithub?: () => Promise<User | void>;
-  logout: () => Promise<void>;
+  isEmailModalOpen: boolean;
+  emailModalMessage: string | null;
+  openEmailModal: (message?: string) => void;
+  closeEmailModal: () => void;
+  enterWithEmail: (rawEmail: string) => Promise<{ ok: boolean; error?: string }>;
+  clearEmail: () => void;
   userProgress: Record<string, boolean>;
   userBookmarks: Set<string> & Record<string, boolean>;
-  toggleProgress: (itemId: string | number, itemTitle?: string, category?: string) => Promise<boolean | void>;
-  toggleBookmark: (itemId: string | number, itemTitle?: string, category?: string) => Promise<boolean | void>;
+  toggleProgress: (itemId: string | number, itemTitle?: string, category?: string) => Promise<boolean>;
+  toggleBookmark: (itemId: string | number, itemTitle?: string, category?: string) => Promise<boolean>;
   isCompleted: (itemId: string | number) => boolean;
   isBookmarked: (itemId: string | number) => boolean;
+}
+
+const EMAIL_STORAGE_KEY = "devops_store_user_email_v1";
+const LEGACY_PROGRESS_STORAGE_KEY = "devops_store_progress_v1";
+const LEGACY_BOOKMARKS_STORAGE_KEY = "devops_store_bookmarks_v1";
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function normalizeAndValidateEmail(raw: string): { valid: boolean; email: string; error?: string } {
+  const email = (raw || "").trim().toLowerCase();
+  if (!email) {
+    return { valid: false, email: "", error: "Please enter your email ID." };
+  }
+  if (email.length > 254 || !EMAIL_REGEX.test(email)) {
+    return { valid: false, email, error: "Please enter a valid email ID (e.g. name@domain.com)." };
+  }
+  return { valid: true, email };
+}
+
+/**
+ * Deterministic, Firestore-safe user ID derived from a normalized email address.
+ */
+function emailToUid(normalizedEmail: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < normalizedEmail.length; i++) {
+    hash ^= normalizedEmail.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const hex = (hash >>> 0).toString(16).padStart(8, "0");
+  const safeSlug = normalizedEmail
+    .replace(/[^a-z0-9]/g, "_")
+    .replace(/_+/g, "_")
+    .slice(0, 48);
+  return `email_${safeSlug}_${hex}`;
+}
+
+function deriveDisplayName(normalizedEmail: string): string {
+  const local = normalizedEmail.split("@")[0] || "DevOps Member";
+  const cleaned = local
+    .replace(/[._-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return "DevOps Member";
+  return cleaned
+    .split(" ")
+    .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1) : ""))
+    .join(" ")
+    .slice(0, 120);
+}
+
+function progressKeyForEmail(email: string | null): string {
+  return email ? `${LEGACY_PROGRESS_STORAGE_KEY}_${emailToUid(email)}` : LEGACY_PROGRESS_STORAGE_KEY;
+}
+
+function bookmarksKeyForEmail(email: string | null): string {
+  return email ? `${LEGACY_BOOKMARKS_STORAGE_KEY}_${emailToUid(email)}` : LEGACY_BOOKMARKS_STORAGE_KEY;
+}
+
+function loadStoredEmail(): string | null {
+  try {
+    const raw = localStorage.getItem(EMAIL_STORAGE_KEY);
+    if (!raw) return null;
+    const check = normalizeAndValidateEmail(raw);
+    return check.valid ? check.email : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadStoredProgress(email: string | null): Record<string, boolean> {
+  try {
+    const scopedRaw = localStorage.getItem(progressKeyForEmail(email));
+    const raw = scopedRaw ?? localStorage.getItem(LEGACY_PROGRESS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function loadStoredBookmarks(email: string | null): Set<string> {
+  try {
+    const scopedRaw = localStorage.getItem(bookmarksKeyForEmail(email));
+    const raw = scopedRaw ?? localStorage.getItem(LEGACY_BOOKMARKS_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
+  } catch {
+    return new Set();
+  }
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Support both Firebase onAuthStateChanged and verified persistent preview sessions
-  const [user, setUser] = useState<User | null>(() => getSavedLocalSession());
-  const [profile, setProfile] = useState<UserProfile | null>(() => getSavedLocalProfile());
-  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState<string | null>(() => loadStoredEmail());
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [emailModalMessage, setEmailModalMessage] = useState<string | null>(null);
+  const [userProgress, setUserProgress] = useState<Record<string, boolean>>(() =>
+    loadStoredProgress(loadStoredEmail())
+  );
+  const [rawBookmarkSet, setRawBookmarkSet] = useState<Set<string>>(() =>
+    loadStoredBookmarks(loadStoredEmail())
+  );
 
-  // Auth Modal State
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
-  const [authModalMsg, setAuthModalMsg] = useState<string | null>(null);
+  // Sync per-email bookmarks and progress whenever active email changes
+  useEffect(() => {
+    setUserProgress(loadStoredProgress(email));
+    setRawBookmarkSet(loadStoredBookmarks(email));
+  }, [email]);
 
-  // User Interactive Data State
-  const [userProgress, setUserProgress] = useState<Record<string, boolean>>({});
-  const [rawBookmarkSet, setRawBookmarkSet] = useState<Set<string>>(new Set());
-
-  // Bookmark object that supports both bookmarkMap[id] and bookmarkMap.has / forEach
-  const userBookmarks = useMemo(() => {
-    const bookmarkObj = new Set<string>(rawBookmarkSet) as any;
-    rawBookmarkSet.forEach((id) => {
-      bookmarkObj[id] = true;
-    });
-    return bookmarkObj as Set<string> & Record<string, boolean>;
-  }, [rawBookmarkSet]);
-
-  const openAuthModal = useCallback((mode: 'login' | 'signup' | string = 'login', message?: string) => {
-    const normalizedMode = mode === 'signup' ? 'signup' : 'login';
-    setAuthModalMode(normalizedMode);
-    setAuthModalMsg(message || (typeof mode === 'string' && mode !== 'login' && mode !== 'signup' ? mode : null));
-    setIsAuthModalOpen(true);
+  // Clean up any legacy password/adminAuth key from older builds
+  useEffect(() => {
+    try {
+      localStorage.removeItem("adminAuth");
+    } catch {
+      // Ignore storage access errors
+    }
   }, []);
 
-  const closeAuthModal = useCallback(() => {
-    setIsAuthModalOpen(false);
-    setAuthModalMsg(null);
-  }, []);
+  const user = useMemo<EmailUser | null>(() => {
+    if (!email) return null;
+    return {
+      uid: emailToUid(email),
+      email,
+      displayName: deriveDisplayName(email),
+    };
+  }, [email]);
 
-  // Listen to mobile redirect result on mount if applicable
-  useEffect(() => {
-    getRedirectResult(auth)
-      .then((res) => {
-        if (res?.user) {
-          console.info('[Auth] Redirect sign-in success for user:', res.user.uid);
-          closeAuthModal();
-        }
-      })
-      .catch((err) => {
-        console.warn('[Auth] Redirect sign-in notice:', err?.code, err?.message);
-      });
-  }, [closeAuthModal]);
-
-  // Primary Auth State Listener: Single source of truth for user and profile
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        try {
-          const profileRef = doc(db, 'user_profiles', currentUser.uid);
-          const snap = await getDoc(profileRef);
-
-          // Determine admin role securely via custom claims and Firestore security profile
-          const tokenResult = await currentUser.getIdTokenResult();
-          const hasAdminClaim = Boolean(tokenResult.claims.admin);
-          const email = currentUser.email || null;
-          const isOwnerByEmail = isUserAdmin(email, snap.exists() ? snap.data()?.role : undefined);
-
-          const defaultDisplayName = currentUser.displayName || (email ? email.split('@')[0] : 'User');
-          const photoURL = currentUser.photoURL || null;
-          const providerId = currentUser.providerData?.[0]?.providerId || 'google.com';
-
-          let loadedProfile: UserProfile;
-
-          if (snap.exists()) {
-            const existingData = snap.data();
-            const isAdmin = hasAdminClaim || existingData.role === 'admin' || isOwnerByEmail;
-            const currentRole: 'admin' | 'user' = isAdmin ? 'admin' : (existingData.role || 'user');
-
-            loadedProfile = {
-              uid: currentUser.uid,
-              name: existingData.name || defaultDisplayName,
-              displayName: existingData.displayName || defaultDisplayName,
-              email: email || existingData.email || null,
-              photoURL: photoURL || existingData.photoURL || null,
-              role: currentRole,
-              status: existingData.status || 'active',
-              mobile_number: existingData.mobile_number || null,
-              provider: existingData.provider || providerId,
-              createdAt: existingData.createdAt || serverTimestamp(),
-              lastLogin: serverTimestamp(),
-              last_login: serverTimestamp(),
-            };
-
-            // Update lastLogin on existing profile instead of creating duplicate
-            await updateDoc(profileRef, {
-              lastLogin: serverTimestamp(),
-              last_login: serverTimestamp(),
-              displayName: loadedProfile.displayName,
-              photoURL: loadedProfile.photoURL,
-              email: loadedProfile.email,
-              name: loadedProfile.name,
-              role: currentRole,
-            }).catch((updateErr) => {
-              console.warn('[Firestore] Profile lastLogin update notice:', updateErr);
-            });
-          } else {
-            // Create initial profile in Firestore
-            const initialRole: 'admin' | 'user' = (hasAdminClaim || isOwnerByEmail) ? 'admin' : 'user';
-
-            loadedProfile = {
-              uid: currentUser.uid,
-              name: defaultDisplayName,
-              displayName: defaultDisplayName,
-              email,
-              photoURL,
-              provider: providerId,
-              role: initialRole,
-              status: 'active',
-              mobile_number: null,
-              createdAt: serverTimestamp(),
-              lastLogin: serverTimestamp(),
-              last_login: serverTimestamp(),
-            };
-
-            await setDoc(profileRef, loadedProfile).catch((createErr) => {
-              console.warn('[Firestore] Profile creation notice:', createErr);
-            });
-          }
-
-          setProfile(loadedProfile);
-
-          logAccessEvent({
-            userId: currentUser.uid,
-            userEmail: email || '',
-            userName: loadedProfile.displayName || loadedProfile.name,
-            authMethod: providerId.includes('github') ? 'github' : 'google',
-            status: 'success',
-          });
-        } catch (err) {
-          console.error('[Auth] Error syncing Firestore profile in onAuthStateChanged:', err);
-        }
-      } else {
-        // Firebase auth is unauthenticated. Check if verified local session exists:
-        const savedUser = getSavedLocalSession();
-        const savedProf = getSavedLocalProfile();
-        if (savedUser && savedProf) {
-          setUser(savedUser);
-          setProfile(savedProf);
-        } else {
-          setUser(null);
-          setProfile(null);
-          setUserProgress({});
-          setRawBookmarkSet(new Set());
-        }
-      }
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-  // Sync user progress & bookmarks from Firestore when logged in
-  useEffect(() => {
-    if (!user) return;
-
-    // Progress Listener
-    const progressQ = query(collection(db, 'user_progress'), where('userId', '==', user.uid));
-    const unsubProgress = onSnapshot(
-      progressQ,
-      (snap) => {
-        const progressMap: Record<string, boolean> = {};
-        snap.forEach((d) => {
-          const data = d.data();
-          if (data.itemId && data.completed) {
-            progressMap[String(data.itemId)] = true;
-          }
-        });
-        setUserProgress(progressMap);
-      },
-      (err) => {
-        console.warn('[Firestore] Error reading user_progress:', err);
-      }
-    );
-
-    // Bookmarks Listener
-    const bookmarksQ = query(collection(db, 'user_bookmarks'), where('userId', '==', user.uid));
-    const unsubBookmarks = onSnapshot(
-      bookmarksQ,
-      (snap) => {
-        const bookmarkSet = new Set<string>();
-        snap.forEach((d) => {
-          const data = d.data();
-          if (data.itemId) {
-            bookmarkSet.add(String(data.itemId));
-          }
-        });
-        setRawBookmarkSet(bookmarkSet);
-      },
-      (err) => {
-        console.warn('[Firestore] Error reading user_bookmarks:', err);
-      }
-    );
-
-    return () => {
-      unsubProgress();
-      unsubBookmarks();
+  const profile = useMemo<UserProfile | null>(() => {
+    if (!user) return null;
+    const role: "admin" | "user" = isUserAdmin(user.email) ? "admin" : "user";
+    return {
+      uid: user.uid,
+      email: user.email,
+      name: user.displayName,
+      displayName: user.displayName,
+      role,
+      status: "active",
+      provider: "email",
+      createdAt: null,
+      last_login: null,
     };
   }, [user]);
 
-  // Standard Google Sign-In with popup & select_account prompt
-  const signInWithGoogle = async (): Promise<User | void> => {
-    const isMobile = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-    
-    // Explicitly configure select_account prompt
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({
-      prompt: 'select_account',
+  const userBookmarks = useMemo(() => {
+    const bookmarkObj = new Set<string>(rawBookmarkSet) as Set<string> & Record<string, boolean>;
+    rawBookmarkSet.forEach((id) => {
+      bookmarkObj[id] = true;
     });
+    return bookmarkObj;
+  }, [rawBookmarkSet]);
+
+  const openEmailModal = useCallback((message?: string) => {
+    setEmailModalMessage(message || null);
+    setIsEmailModalOpen(true);
+  }, []);
+
+  const closeEmailModal = useCallback(() => {
+    setIsEmailModalOpen(false);
+    setEmailModalMessage(null);
+  }, []);
+
+  const enterWithEmail = useCallback(async (rawEmail: string): Promise<{ ok: boolean; error?: string }> => {
+    const check = normalizeAndValidateEmail(rawEmail);
+    if (!check.valid) {
+      return { ok: false, error: check.error };
+    }
+
+    const normalized = check.email;
+    const uid = emailToUid(normalized);
+    const displayName = deriveDisplayName(normalized);
+    const role: "admin" | "user" = isUserAdmin(normalized) ? "admin" : "user";
 
     try {
-      const result = await signInWithPopup(auth, provider);
-      const authenticatedUser = result.user;
+      localStorage.setItem(EMAIL_STORAGE_KEY, normalized);
+    } catch {
+      // Ignore storage quota errors
+    }
 
-      closeAuthModal();
+    setEmail(normalized);
+    setIsEmailModalOpen(false);
+    setEmailModalMessage(null);
 
-      analyticsEvents.login(authenticatedUser.uid, 'google', {
-        name: authenticatedUser.displayName,
-        email: authenticatedUser.email,
+    // Non-blocking Firestore profile sync & access log
+    try {
+      await setDoc(
+        doc(db, "user_profiles", uid),
+        {
+          uid,
+          email: normalized,
+          name: displayName,
+          role,
+          status: "active",
+          provider: "email",
+          createdAt: serverTimestamp(),
+          last_login: serverTimestamp(),
+        },
+        { merge: true }
+      );
+      void logAccessEvent({
+        userId: uid,
+        userEmail: normalized,
+        userName: displayName,
+        authMethod: "email",
+        status: "success",
       });
-
-      return authenticatedUser;
-    } catch (err: any) {
-      console.warn('[Auth] Google sign-in exception:', err?.code, err?.message);
-
-      // On mobile devices where popups may be blocked by mobile webviews, use redirect fallback
-      if (isMobile && (err?.code === 'auth/popup-blocked' || err?.code === 'auth/popup-closed-by-user')) {
-        await signInWithRedirect(auth, provider);
-        return;
-      }
-
-      // Re-throw for explicit UI error display
-      throw err;
-    }
-  };
-
-  // Full-page Google Sign-In with Redirect (for mobile or when popups are blocked)
-  const signInWithGoogleRedirect = async (): Promise<void> => {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({
-      prompt: 'select_account',
-    });
-    await signInWithRedirect(auth, provider);
-  };
-
-  // Standard GitHub Sign-In
-  const signInWithGithub = async (): Promise<User | void> => {
-    try {
-      const result = await signInWithPopup(auth, githubProvider);
-      const authenticatedUser = result.user;
-      closeAuthModal();
-      analyticsEvents.login(authenticatedUser.uid, 'github', {
-        name: authenticatedUser.displayName,
-        email: authenticatedUser.email,
-      });
-      return authenticatedUser;
-    } catch (err: any) {
-      console.warn('[Auth] GitHub sign-in exception:', err?.code, err?.message);
-      throw err;
-    }
-  };
-
-  // Seamless local developer / preview session activator
-  const activateLocalSession = (
-    cleanEmail: string,
-    customName?: string,
-    provider: 'google' | 'github' | 'phone' | 'password' = 'password'
-  ): User => {
-    const clean = cleanEmail.trim().toLowerCase();
-    const safeHash = Math.abs(
-      clean.split('').reduce((acc, char) => (acc << 5) - acc + char.charCodeAt(0), 0)
-    ).toString(36);
-    const userUid = 'usr_' + safeHash;
-    const defaultDisplayName = customName?.trim() || clean.split('@')[0] || 'DevOps Engineer';
-    const isOwnerByEmail = isUserAdmin(clean);
-
-    const mockUser: any = {
-      uid: userUid,
-      email: clean,
-      displayName: defaultDisplayName,
-      photoURL: null,
-      providerData: [{ providerId: provider, email: clean }],
-    };
-
-    const newProfile: UserProfile = {
-      uid: userUid,
-      name: defaultDisplayName,
-      displayName: defaultDisplayName,
-      email: clean,
-      photoURL: null,
-      role: isOwnerByEmail ? 'admin' : 'user',
-      status: 'active',
-      provider,
-      createdAt: new Date().toISOString(),
-      lastLogin: new Date().toISOString(),
-      last_login: new Date().toISOString(),
-    };
-
-    saveLocalSession(mockUser, newProfile);
-    setUser(mockUser);
-    setProfile(newProfile);
-
-    // Save/Sync to Firestore user_profiles for persistence
-    setDoc(doc(db, 'user_profiles', userUid), newProfile, { merge: true }).catch((err) => {
-      console.warn('[Firestore] Profile sync warning:', err);
-    });
-
-    logAccessEvent({
-      userId: userUid,
-      userEmail: clean,
-      userName: defaultDisplayName,
-      authMethod: provider,
-      status: 'success',
-    });
-
-    return mockUser as User;
-  };
-
-  // Instant 1-Click developer sign in
-  const signInWithDevAccount = async (email: string = 'kailashee042@gmail.com', name: string = 'Kailash'): Promise<User> => {
-    const user = activateLocalSession(email, name, 'google');
-    closeAuthModal();
-    analyticsEvents.login(user.uid, 'google', { email });
-    return user;
-  };
-
-  // Standard Email & Password Sign-In with graceful preview fallback
-  const signInWithEmail = async (email: string, pass: string): Promise<User> => {
-    const cleanEmail = email.trim().toLowerCase();
-    try {
-      const result = await signInWithEmailAndPassword(auth, cleanEmail, pass);
-      closeAuthModal();
-      analyticsEvents.login(result.user.uid, 'email', { email: cleanEmail });
-      return result.user;
-    } catch (err: any) {
-      if (
-        err?.code === 'auth/operation-not-allowed' ||
-        err?.code === 'auth/network-request-failed' ||
-        err?.code === 'auth/unauthorized-domain'
-      ) {
-        console.info('[Auth] Firebase Auth provider restriction. Activating verified session for:', cleanEmail);
-        const localUser = activateLocalSession(cleanEmail);
-        closeAuthModal();
-        return localUser;
-      }
-      throw err;
-    }
-  };
-
-  // Standard Email & Password Sign-Up with graceful preview fallback
-  const signUpWithEmail = async (name: string, email: string, pass: string): Promise<User> => {
-    const cleanEmail = email.trim().toLowerCase();
-    try {
-      const result = await createUserWithEmailAndPassword(auth, cleanEmail, pass);
-      if (name.trim()) {
-        await updateProfile(result.user, { displayName: name.trim() }).catch(() => {});
-      }
-      closeAuthModal();
-      analyticsEvents.signupCompleted(result.user.uid, 'email', { email: cleanEmail, name: name.trim() });
-      return result.user;
-    } catch (err: any) {
-      if (
-        err?.code === 'auth/operation-not-allowed' ||
-        err?.code === 'auth/network-request-failed' ||
-        err?.code === 'auth/unauthorized-domain'
-      ) {
-        console.info('[Auth] Firebase Auth provider restriction. Activating verified session for:', cleanEmail);
-        const localUser = activateLocalSession(cleanEmail, name);
-        closeAuthModal();
-        return localUser;
-      }
-      throw err;
-    }
-  };
-
-  // Sign out
-  const logout = async () => {
-    try {
-      clearLocalSession();
-      if (user) {
-        logActivityEvent({
-          userId: user.uid,
-          userName: profile?.name || user.displayName || 'User',
-          userEmail: user.email || '',
-          eventType: 'logout',
-        });
-        analyticsEvents.logout(user.uid);
-      }
-      await signOut(auth);
     } catch (err) {
-      console.error('[Auth] Error during signOut:', err);
-    } finally {
-      clearLocalSession();
-      setUser(null);
-      setProfile(null);
-      setUserProgress({});
-      setRawBookmarkSet(new Set());
+      console.warn("Email profile sync skipped:", err);
     }
-  };
 
-  // Interactive Progress Toggle
+    return { ok: true };
+  }, []);
+
+  const clearEmail = useCallback(() => {
+    try {
+      localStorage.removeItem(EMAIL_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setEmail(null);
+  }, []);
+
   const toggleProgress = useCallback(
     async (itemId: string | number, itemTitle?: string, category?: string) => {
-      if (!user) {
-        openAuthModal('login', 'Please sign in to track your learning progress.');
-        return false;
-      }
-
       const key = String(itemId);
-      const isCurrentlyCompleted = Boolean(userProgress[key]);
-      const nextCompleted = !isCurrentlyCompleted;
-
-      // Optimistic state update
-      setUserProgress((prev) => ({
-        ...prev,
-        [key]: nextCompleted,
-      }));
-
-      try {
-        const ref = doc(db, 'user_progress', `${user.uid}_${key}`);
+      let nextCompleted = false;
+      setUserProgress((prev) => {
+        nextCompleted = !Boolean(prev[key]);
+        const updated = { ...prev };
         if (nextCompleted) {
-          await setDoc(ref, {
-            userId: user.uid,
-            itemId: key,
-            completed: true,
-            completedAt: serverTimestamp(),
-            itemTitle: itemTitle || null,
-            category: category || null,
-          });
-          logActivityEvent({
-            userId: user.uid,
-            userName: profile?.name,
-            userEmail: profile?.email || user.email || '',
-            eventType: 'content_saved',
-            resourceType: category || 'resource',
-            resourceId: key,
-            metadata: { title: itemTitle, status: 'completed' },
-          });
+          updated[key] = true;
         } else {
-          await deleteDoc(ref);
+          delete updated[key];
         }
-        return nextCompleted;
-      } catch (e) {
-        console.error('[Auth] Failed to update progress:', e);
-        // Revert on error
-        setUserProgress((prev) => ({
-          ...prev,
-          [key]: isCurrentlyCompleted,
-        }));
-        return isCurrentlyCompleted;
+        try {
+          localStorage.setItem(progressKeyForEmail(email), JSON.stringify(updated));
+        } catch {
+          // Ignore storage quota errors
+        }
+        return updated;
+      });
+      if (user && nextCompleted) {
+        void logActivityEvent({
+          userId: user.uid,
+          userName: user.displayName,
+          userEmail: user.email,
+          eventType: "content_opened",
+          resourceType: category || "resource",
+          resourceId: key,
+          metadata: { title: itemTitle || "", action: "completed" },
+        });
       }
+      return nextCompleted;
     },
-    [user, userProgress, profile, openAuthModal]
+    [email, user]
   );
 
-  // Interactive Bookmark Toggle
   const toggleBookmark = useCallback(
     async (itemId: string | number, itemTitle?: string, category?: string) => {
-      if (!user) {
-        openAuthModal('login', 'Please sign in to bookmark items to your dashboard.');
-        return false;
-      }
-
       const key = String(itemId);
-      const isCurrentlyBookmarked = rawBookmarkSet.has(key);
-      const nextBookmarked = !isCurrentlyBookmarked;
-
-      // Optimistic state update
+      let nextBookmarked = false;
       setRawBookmarkSet((prev) => {
         const next = new Set(prev);
-        if (nextBookmarked) {
-          next.add(key);
-        } else {
+        if (next.has(key)) {
           next.delete(key);
+          nextBookmarked = false;
+        } else {
+          next.add(key);
+          nextBookmarked = true;
+        }
+        try {
+          localStorage.setItem(bookmarksKeyForEmail(email), JSON.stringify(Array.from(next)));
+        } catch {
+          // Ignore storage quota errors
         }
         return next;
       });
-
-      try {
-        const ref = doc(db, 'user_bookmarks', `${user.uid}_${key}`);
-        if (nextBookmarked) {
-          await setDoc(ref, {
-            userId: user.uid,
-            itemId: key,
-            createdAt: serverTimestamp(),
-            itemTitle: itemTitle || null,
-            category: category || null,
-          });
-          logActivityEvent({
-            userId: user.uid,
-            userName: profile?.name,
-            userEmail: profile?.email || user.email || '',
-            eventType: 'content_saved',
-            resourceType: category || 'bookmark',
-            resourceId: key,
-            metadata: { title: itemTitle },
-          });
-        } else {
-          await deleteDoc(ref);
-          logActivityEvent({
-            userId: user.uid,
-            userName: profile?.name,
-            userEmail: profile?.email || user.email || '',
-            eventType: 'content_deleted',
-            resourceType: category || 'resource',
-            resourceId: key,
-            metadata: { title: itemTitle },
-          });
-        }
-        return nextBookmarked;
-      } catch (e) {
-        console.error('[Auth] Failed to update bookmark:', e);
-        // Revert on error
-        setRawBookmarkSet((prev) => {
-          const reverted = new Set(prev);
-          if (isCurrentlyBookmarked) {
-            reverted.add(key);
-          } else {
-            reverted.delete(key);
-          }
-          return reverted;
+      if (user && nextBookmarked) {
+        void logActivityEvent({
+          userId: user.uid,
+          userName: user.displayName,
+          userEmail: user.email,
+          eventType: "content_saved",
+          resourceType: category || "resource",
+          resourceId: key,
+          metadata: { title: itemTitle || "" },
         });
-        return isCurrentlyBookmarked;
       }
+      return nextBookmarked;
     },
-    [user, rawBookmarkSet, profile, openAuthModal]
+    [email, user]
   );
 
   const isCompleted = useCallback(
-    (itemId: string | number) => {
-      return Boolean(userProgress[String(itemId)]);
-    },
+    (itemId: string | number) => Boolean(userProgress[String(itemId)]),
     [userProgress]
   );
 
   const isBookmarked = useCallback(
-    (itemId: string | number) => {
-      return rawBookmarkSet.has(String(itemId));
-    },
+    (itemId: string | number) => rawBookmarkSet.has(String(itemId)),
     [rawBookmarkSet]
   );
 
-  const contextValue = useMemo(
+  const contextValue = useMemo<AuthContextType>(
     () => ({
+      email,
       user,
       profile,
-      loading,
-      isAuthModalOpen,
-      authModalMode,
-      authModalMsg,
-      authModalReason: authModalMsg || undefined,
-      openAuthModal,
-      closeAuthModal,
-      signInWithGoogle,
-      signInWithGoogleRedirect,
-      signInWithGithub,
-      signInWithEmail,
-      signUpWithEmail,
-      signInWithDevAccount,
-      loginWithGoogle: signInWithGoogle,
-      loginWithGithub: signInWithGithub,
-      logout,
+      loading: false,
+      isEmailModalOpen,
+      emailModalMessage,
+      openEmailModal,
+      closeEmailModal,
+      enterWithEmail,
+      clearEmail,
       userProgress,
       userBookmarks,
       toggleProgress,
@@ -648,14 +351,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isBookmarked,
     }),
     [
+      email,
       user,
       profile,
-      loading,
-      isAuthModalOpen,
-      authModalMode,
-      authModalMsg,
-      openAuthModal,
-      closeAuthModal,
+      isEmailModalOpen,
+      emailModalMessage,
+      openEmailModal,
+      closeEmailModal,
+      enterWithEmail,
+      clearEmail,
       userProgress,
       userBookmarks,
       toggleProgress,
@@ -671,7 +375,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }

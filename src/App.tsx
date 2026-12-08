@@ -55,8 +55,8 @@ import { ReelsVideoFeedModal } from "./components/ReelsVideoFeedModal";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { useCentralHub } from "./hooks/useCentralHub";
 import { useAuth } from "./context/AuthContext";
-import { AuthModal } from "./components/AuthModal";
-import { UserNav } from "./components/UserNav";
+import { EmailAccessModal } from "./components/EmailAccessModal";
+import { EmailBadge } from "./components/EmailBadge";
 import { UserDashboard } from "./components/UserDashboard";
 import AdminLayout from "./components/admin/AdminLayout";
 import { isUserAdmin } from "./lib/adminAnalytics";
@@ -97,25 +97,23 @@ interface FeedCardItemProps {
   onEnrich?: (tab: ItemType, id: number | string) => void;
   showToast: (msg: string, err?: boolean) => void;
   isGlobalSearch?: boolean;
-  isGated?: boolean;
-  onUnlockPrompt?: () => void;
 }
 
 const GLOBAL_SECTION_META: Record<string, { name: string; icon: string; color: string }> = {
-  yt: { name: "YouTube", icon: "▶", color: "bg-red-500/10 text-red-300 border-red-500/30" },
-  ypl: { name: "Playlist", icon: "📑", color: "bg-red-500/10 text-red-300 border-red-500/30" },
-  ys: { name: "Shorts", icon: "⚡", color: "bg-red-500/10 text-red-300 border-red-500/30" },
-  lp: { name: "LinkedIn Post", icon: "💼", color: "bg-sky-500/10 text-sky-300 border-sky-500/30" },
-  li: { name: "LinkedIn Member", icon: "👤", color: "bg-sky-500/10 text-sky-300 border-sky-500/30" },
-  tw: { name: "Twitter/X", icon: "𝕏", color: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30" },
-  ig: { name: "Instagram Reel", icon: "📸", color: "bg-pink-500/10 text-pink-300 border-pink-500/30" },
-  igp: { name: "Instagram Post", icon: "🖼", color: "bg-pink-500/10 text-pink-300 border-pink-500/30" },
-  th: { name: "Threads", icon: "@", color: "bg-purple-500/10 text-purple-300 border-purple-500/30" },
-  blog: { name: "Blog Article", icon: "📝", color: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30" },
-  email: { name: "Job Contact", icon: "✉", color: "bg-indigo-500/10 text-indigo-300 border-indigo-500/30" },
-  git: { name: "GitHub Repo", icon: "🐙", color: "bg-slate-500/10 text-slate-200 border-slate-500/30" },
-  web: { name: "Web Resource", icon: "🌐", color: "bg-blue-500/10 text-blue-300 border-blue-500/30" },
-  lab: { name: "Hands-on Lab", icon: "⚡", color: "bg-amber-500/10 text-amber-300 border-amber-500/30" },
+  yt: { name: "YouTube", icon: "▶", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  ypl: { name: "Playlist", icon: "📑", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  ys: { name: "Shorts", icon: "⚡", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  lp: { name: "LinkedIn Post", icon: "💼", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  li: { name: "LinkedIn Member", icon: "👤", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  tw: { name: "Twitter/X", icon: "𝕏", color: "bg-[#E4ECE5] text-[#0E1F18] border-[#C9D6CC]" },
+  ig: { name: "Instagram Reel", icon: "📸", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  igp: { name: "Instagram Post", icon: "🖼", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  th: { name: "Threads", icon: "@", color: "bg-[#E4ECE5] text-[#0E1F18] border-[#C9D6CC]" },
+  blog: { name: "Blog Article", icon: "📝", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  email: { name: "Job Contact", icon: "✉", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  git: { name: "GitHub Repo", icon: "🐙", color: "bg-[#E4ECE5] text-[#0E1F18] border-[#C9D6CC]" },
+  web: { name: "Web Resource", icon: "🌐", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
+  lab: { name: "Hands-on Lab", icon: "⚡", color: "bg-[#A3F069]/35 text-[#0E1F18] border-[#0B6B4A]/30" },
 };
 
 const FeedCardItem = React.memo(function FeedCardItem({
@@ -128,8 +126,6 @@ const FeedCardItem = React.memo(function FeedCardItem({
   onEnrich,
   showToast,
   isGlobalSearch,
-  isGated,
-  onUnlockPrompt,
 }: FeedCardItemProps) {
   const actualTab = (item.type || tab) as ItemType;
   const { isCompleted, isBookmarked, toggleProgress, toggleBookmark } = useAuth();
@@ -140,12 +136,8 @@ const FeedCardItem = React.memo(function FeedCardItem({
   const handleDelete = useCallback(() => onDelete(actualTab, item.id), [onDelete, actualTab, item.id]);
   const handleCopy = useCallback(() => onCopy(actualTab, item), [onCopy, actualTab, item]);
   const handleClick = useCallback(() => {
-    if (isGated) {
-      if (onUnlockPrompt) onUnlockPrompt();
-      return;
-    }
     onClick(item);
-  }, [isGated, onUnlockPrompt, onClick, item]);
+  }, [onClick, item]);
   const handleEnrich = onEnrich ? useCallback(() => onEnrich(actualTab, item.id), [onEnrich, actualTab, item.id]) : undefined;
 
   const renderCardBody = () => {
@@ -182,20 +174,20 @@ const FeedCardItem = React.memo(function FeedCardItem({
     }
   };
 
-  const meta = GLOBAL_SECTION_META[actualTab] || { name: actualTab, icon: "•", color: "bg-white/10 text-white border-white/20" };
+  const meta = GLOBAL_SECTION_META[actualTab] || { name: actualTab, icon: "•", color: "bg-[#E4ECE5] text-[#0E1F18] border-[#C9D6CC]" };
 
   return (
     <div className="flex flex-col h-full group/card relative">
       <div className="mb-2 flex items-center justify-between px-1">
         <div className="flex items-center gap-1.5 flex-wrap">
           {isGlobalSearch && (
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.color} shadow-sm backdrop-blur-sm`}>
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.color} shadow-sm`}>
               <span>{meta.icon}</span>
               <span>{meta.name}</span>
             </span>
           )}
           {item.isProtected && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 shadow-sm">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#A3F069]/35 text-[#0E1F18] border border-[#0B6B4A]/30 shadow-sm">
               <Lock className="w-2.5 h-2.5" /> Premium
             </span>
           )}
@@ -211,8 +203,8 @@ const FeedCardItem = React.memo(function FeedCardItem({
             title={completed ? "Marked as Completed" : "Mark as Completed"}
             className={`p-1.5 rounded-full border transition-all cursor-pointer ${
               completed
-                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-[0_0_8px_rgba(16,185,129,0.25)]"
-                : "bg-white/[0.04] text-white/40 hover:text-emerald-300 hover:bg-white/[0.08] border-white/10"
+                ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] shadow-sm"
+                : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0B6B4A] hover:bg-[#E4ECE5] border-[#C9D6CC]"
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
@@ -227,38 +219,22 @@ const FeedCardItem = React.memo(function FeedCardItem({
             title={bookmarked ? "Remove Bookmark" : "Save Bookmark"}
             className={`p-1.5 rounded-full border transition-all cursor-pointer ${
               bookmarked
-                ? "bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.25)]"
-                : "bg-white/[0.04] text-white/40 hover:text-amber-300 hover:bg-white/[0.08] border-white/10"
+                ? "bg-[#A3F069] text-[#0E1F18] border-[#0B6B4A]/35 shadow-sm"
+                : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0B6B4A] hover:bg-[#E4ECE5] border-[#C9D6CC]"
             }`}
           >
             <Bookmark className={`w-3.5 h-3.5 ${bookmarked ? "fill-current" : ""}`} />
           </button>
 
           {item.date && (
-            <span className="text-[11px] text-white/40 font-mono ml-1 hidden sm:inline">
+            <span className="text-[11px] text-[#46594F] font-mono ml-1 hidden sm:inline">
               {item.date}
             </span>
           )}
         </div>
       </div>
       <div className="flex-1 relative">
-        <div className={isGated ? "pointer-events-none select-none filter blur-[1.5px] opacity-75" : ""}>
-          {renderCardBody()}
-        </div>
-        {isGated && (
-          <div
-            onClick={(e) => {
-              e.stopPropagation();
-              if (onUnlockPrompt) onUnlockPrompt();
-            }}
-            className="absolute inset-0 z-20 backdrop-blur-[2.5px] bg-[#070913]/60 hover:bg-[#070913]/75 transition-all rounded-2xl border border-white/5 flex flex-col items-center justify-center p-4 text-center cursor-pointer group/overlay"
-          >
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] group-hover/overlay:bg-white/[0.14] border border-white/10 text-xs font-medium text-slate-200 transition-all shadow-sm">
-              <Lock className="w-3.5 h-3.5 text-slate-400 group-hover/overlay:text-white transition-colors" />
-              <span> Free Sign in to unlock premium content </span>
-            </div>
-          </div>
-        )}
+        {renderCardBody()}
       </div>
     </div>
   );
@@ -267,7 +243,7 @@ const FeedCardItem = React.memo(function FeedCardItem({
 function MainApp() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, profile, openAuthModal, loading: authLoading } = useAuth();
+  const { user, profile, openEmailModal } = useAuth();
   const view = location.pathname.startsWith("/admin") 
     ? "admin" 
     : location.pathname === "/dashboard" 
@@ -276,9 +252,6 @@ function MainApp() {
     ? "feed" 
     : "landing";
   const setView = (v: string) => navigate(v === "landing" ? "/" : v === "admin" ? "/admin" : v === "dashboard" ? "/dashboard" : `/${v}`);
-
-  // Free Preview Configuration (Top 3 resources accessible before registration)
-  const PREVIEW_LIMIT = 3;
 
   const {
     db,
@@ -358,17 +331,11 @@ function MainApp() {
   const [bulkEmailText, setBulkEmailText] = useState("");
   const [bulkRole, setBulkRole] = useState("");
 
-  // Auth State
-  const [isAdminAuth, setIsAdminAuth] = useState(() => localStorage.getItem("adminAuth") === "true");
+  // Email-based admin check (no passwords or secret keys)
   const isEffectiveAdmin = Boolean(
     profile?.role === "admin" ||
-    (user?.email && isUserAdmin(user.email, profile?.role)) ||
-    isAdminAuth
+    (user?.email && isUserAdmin(user.email, profile?.role))
   );
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPass, setLoginPass] = useState("");
-  const [loginError, setLoginError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
 
   useEffect(() => {
@@ -412,49 +379,7 @@ function MainApp() {
     }
   };
 
-  const handleLogin = () => {
-    setLoginError("");
-    const envEmail = (import.meta.env.VITE_ADMIN_EMAIL || "admin@gmail.com").trim().toLowerCase();
-    const envPass = (import.meta.env.VITE_ADMIN_PASSWORD || "26081998").trim();
-
-    // Accepted emails: default admin, configured env email, or user email
-    const acceptedEmails = [
-      envEmail,
-      "admin@gmail.com",
-      "kailashee042@gmail.com"
-    ];
-
-    const inputEmail = loginEmail.trim().toLowerCase();
-    const inputPass = loginPass.trim();
-
-    if (!inputEmail || !inputPass) {
-      setLoginError("Please enter both email address and secret key.");
-      showToast("Please enter email and secret key", true);
-      return;
-    }
-
-    const isEmailValid = acceptedEmails.includes(inputEmail);
-    const isPassValid = inputPass === envPass || inputPass === "26081998";
-
-    if (isEmailValid && isPassValid) {
-      setIsAdminAuth(true);
-      localStorage.setItem("adminAuth", "true");
-      setLoginEmail("");
-      setLoginPass("");
-      setLoginError("");
-      showToast("Logged in successfully!");
-    } else {
-      setLoginError("Invalid credentials. Please verify your Email and Secret Key.");
-      showToast("Invalid credentials", true);
-    }
-  };
-
-  const handleLogout = () => {
-    setIsAdminAuth(false);
-    localStorage.removeItem("adminAuth");
-    setView("feed");
-    showToast("Logged out");
-  };
+  // Password-based login/logout removed; users identify via email ID only.
 
   const handleExport = async () => {
     const allData = [
@@ -1362,13 +1287,13 @@ function MainApp() {
   const handleStarItem = useCallback(
     (tab: ItemType, id: number | string) => {
       if (!user) {
-        openAuthModal('signup', 'Sign up in 5 seconds to bookmark and save items to your favorites list.');
+        openEmailModal("Enter your email ID to star and save items.");
         return;
       }
       toggleStar(tab, id);
       showToast("Toggled favorite!");
     },
-    [user, openAuthModal, toggleStar, showToast]
+    [user, openEmailModal, toggleStar, showToast]
   );
 
   const handleDeleteItem = useCallback(
@@ -1402,14 +1327,13 @@ function MainApp() {
       return;
     }
 
-    // Premium Content Gating
-    if (item.isProtected && !user) {
-      openAuthModal('signup', `This is a protected premium topic. Sign up with GitHub, Google, or Mobile for free to unlock.`);
+    if (!user) {
+      openEmailModal("Enter your email ID to view full resource details.");
       return;
     }
     const resolvedType = item.type || currentTab || "lab";
     setSelectedItem({ ...item, type: resolvedType });
-  }, [currentTab, user, openAuthModal]);
+  }, [currentTab, user, openEmailModal]);
 
   const handleEnrichItem = useCallback(
     (tab: ItemType, id: number | string) => {
@@ -1421,8 +1345,8 @@ function MainApp() {
   const renderFeed = (tabToRender: ItemType) => {
     if (isInitialLoading) {
       return (
-        <div className="py-32 flex flex-col items-center justify-center text-white/50">
-          <Loader2 className="w-8 h-8 animate-spin mb-4 text-fuchsia-400" />
+        <div className="py-32 flex flex-col items-center justify-center text-[#46594F]">
+          <Loader2 className="w-8 h-8 animate-spin mb-4 text-[#0B6B4A]" />
           <p className="font-medium tracking-wide">Syncing your hub...</p>
         </div>
       );
@@ -1500,18 +1424,18 @@ function MainApp() {
 
       if (totalMatches === 0) {
         return (
-          <div className="text-center py-28 text-slate-200 border border-white/10 border-dashed rounded-2xl bg-black/20/[0.02] flex flex-col items-center">
-            <Search className="w-16 h-16 mx-auto mb-6 text-fuchsia-400/50" />
+          <div className="text-center py-28 text-[#0E1F18] border border-[#C9D6CC] border-dashed rounded-2xl bg-[#FFFFFF] flex flex-col items-center">
+            <Search className="w-16 h-16 mx-auto mb-6 text-[#0B6B4A]/40" />
             <h3 className="text-xl font-bold mb-2">No matching items found</h3>
-            <p className="text-sm text-slate-400 mb-6 max-w-md">
-              We searched across all 13 sections for "<span className="text-white font-medium">{searchQuery}</span>" but found no matches.
+            <p className="text-sm text-[#46594F] mb-6 max-w-md">
+              We searched across all 13 sections for "<span className="text-[#0E1F18] font-semibold">{searchQuery}</span>" but found no matches.
             </p>
             <button 
               onClick={() => {
                 setSearchQuery("");
                 setSearchSectionFilter("all");
               }}
-              className="px-6 py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-semibold transition-all rounded-full text-sm shadow-lg shadow-fuchsia-900/30 cursor-pointer"
+              className="px-6 py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold transition-all rounded-full text-sm shadow-sm cursor-pointer"
             >
               Clear Search
             </button>
@@ -1523,15 +1447,15 @@ function MainApp() {
         <div className="space-y-6 animate-fade-in">
           {/* Section filter pills for global search */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-            <span className="text-xs font-semibold text-white/50 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-fuchsia-400" /> Filter by Section:
+            <span className="text-xs font-semibold text-[#46594F] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#0B6B4A]" /> Filter by Section:
             </span>
             <button
               onClick={() => setSearchSectionFilter("all")}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
                 searchSectionFilter === "all"
-                  ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border-transparent shadow-[0_0_12px_rgba(217,70,239,0.35)]"
-                  : "bg-white/[0.04] text-white/70 hover:text-white hover:bg-white/[0.08] border-white/10"
+                  ? "bg-[#0E1F18] text-[#FFFFFF] border-[#0E1F18] shadow-sm"
+                  : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"
               }`}
             >
               All Sections ({totalMatches})
@@ -1547,13 +1471,13 @@ function MainApp() {
                   onClick={() => setSearchSectionFilter(isSelected ? "all" : sec)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 border cursor-pointer ${
                     isSelected
-                      ? "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/50 shadow-[0_0_12px_rgba(232,121,249,0.25)]"
-                      : "bg-white/[0.04] text-white/70 hover:text-white hover:bg-white/[0.08] border-white/10"
+                      ? "bg-[#A3F069] text-[#0E1F18] border-[#0B6B4A]/40 font-semibold shadow-sm"
+                      : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"
                   }`}
                 >
                   <span>{meta.icon}</span>
                   <span>{meta.name}</span>
-                  <span className="opacity-70 text-[10px] font-mono">({count})</span>
+                  <span className="opacity-75 text-[10px] font-mono">({count})</span>
                 </button>
               );
             })}
@@ -1561,25 +1485,20 @@ function MainApp() {
 
           {/* Results Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up">
-            {displayItems.map((item: any, idx: number) => {
-              const isGated = !user && idx >= PREVIEW_LIMIT;
-              return (
-                <FeedCardItem
-                  key={`${item.type || tabToRender}-${item.id}`}
-                  item={item}
-                  tab={item.type || tabToRender}
-                  onStar={handleStarItem}
-                  onDelete={handleDeleteItem}
-                  onCopy={handleCopyItem}
-                  onClick={handleSelectItem}
-                  onEnrich={item.type === "lp" || item.type === "li" ? handleEnrichItem : undefined}
-                  showToast={showToast}
-                  isGlobalSearch={true}
-                  isGated={isGated}
-                  onUnlockPrompt={() => openAuthModal('signup', `Sign up for free to unlock this ${GLOBAL_SECTION_META[item.type || tabToRender]?.name || 'resource'} and all 500+ DevOps materials.`)}
-                />
-              );
-            })}
+            {displayItems.map((item: any) => (
+              <FeedCardItem
+                key={`${item.type || tabToRender}-${item.id}`}
+                item={item}
+                tab={item.type || tabToRender}
+                onStar={handleStarItem}
+                onDelete={handleDeleteItem}
+                onCopy={handleCopyItem}
+                onClick={handleSelectItem}
+                onEnrich={item.type === "lp" || item.type === "li" ? handleEnrichItem : undefined}
+                showToast={showToast}
+                isGlobalSearch={true}
+              />
+            ))}
           </div>
         </div>
       );
@@ -1671,10 +1590,10 @@ function MainApp() {
 
     if (!items.length) {
       return (
-        <div className="text-center py-32 text-slate-200 border border-white/10 border-dashed rounded-2xl bg-black/20/[0.02] flex flex-col items-center">
-          <LayoutGrid className="w-16 h-16 mx-auto mb-6 text-slate-500 opacity-50" />
+        <div className="text-center py-32 text-[#0E1F18] border border-[#C9D6CC] border-dashed rounded-2xl bg-[#FFFFFF] flex flex-col items-center">
+          <LayoutGrid className="w-16 h-16 mx-auto mb-6 text-[#46594F] opacity-50" />
           <h3 className="text-xl font-bold mb-2">No content found</h3>
-          <p className="text-sm text-slate-400 mb-6">Try adjusting your filters or search query.</p>
+          <p className="text-sm text-[#46594F] mb-6">Try adjusting your filters or search query.</p>
           {(q || showStarredOnly || selectedLPTag || selectedLabTag || selectedWebTag || selectedIGTag || searchDate) && (
             <button 
               onClick={() => {
@@ -1686,7 +1605,7 @@ function MainApp() {
                 setSelectedIGTag("");
                 setSearchDate("");
               }}
-              className="px-6 py-2 bg-white/10 hover:bg-white/20 transition-colors rounded-full text-sm font-medium border border-white/10"
+              className="px-6 py-2 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] transition-colors rounded-full text-sm font-bold border border-[#0B6B4A]/20 cursor-pointer"
             >
               Clear filters
             </button>
@@ -1698,42 +1617,20 @@ function MainApp() {
     return (
       <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up">
-          {items.map((item: any, idx: number) => {
-            const isGated = !user && idx >= PREVIEW_LIMIT;
-            return (
-              <FeedCardItem
-                key={item.id}
-                item={item}
-                tab={tabToRender}
-                onStar={handleStarItem}
-                onDelete={handleDeleteItem}
-                onCopy={handleCopyItem}
-                onClick={handleSelectItem}
-                onEnrich={tabToRender === "lp" || tabToRender === "li" ? handleEnrichItem : undefined}
-                showToast={showToast}
-                isGated={isGated}
-                onUnlockPrompt={() => openAuthModal('signup', `Sign up for free to unlock this ${GLOBAL_SECTION_META[tabToRender]?.name || 'resource'} and the full DevOps library.`)}
-              />
-            );
-          })}
+          {items.map((item: any) => (
+            <FeedCardItem
+              key={item.id}
+              item={item}
+              tab={tabToRender}
+              onStar={handleStarItem}
+              onDelete={handleDeleteItem}
+              onCopy={handleCopyItem}
+              onClick={handleSelectItem}
+              onEnrich={tabToRender === "lp" || tabToRender === "li" ? handleEnrichItem : undefined}
+              showToast={showToast}
+            />
+          ))}
         </div>
-
-        {!user && items.length > PREVIEW_LIMIT && (
-          <div className="mt-8 p-6 rounded-2xl bg-white/[0.02] border border-white/10 text-center max-w-xl mx-auto space-y-3">
-            <p className="text-xs text-slate-400">
-              Showing 3 of {items.length} {GLOBAL_SECTION_META[tabToRender]?.name || 'resources'}. Sign in with Google, GitHub, or Phone for instant full access.
-            </p>
-            <div>
-              <button
-                onClick={() => openAuthModal('signup', `Sign in to access all ${items.length} ${GLOBAL_SECTION_META[tabToRender]?.name || 'resources'}.`)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-white text-xs font-semibold border border-white/10 transition-colors cursor-pointer"
-              >
-                <Lock className="w-3.5 h-3.5 text-slate-400" />
-                <span>View all {items.length} resources</span>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     );
   };
@@ -2451,91 +2348,100 @@ function MainApp() {
       <>
         <AdminLayout
           db={db}
-          isAdminAuth={isEffectiveAdmin}
-          onSecretLoginSuccess={() => {
-            setIsAdminAuth(true);
-            showToast("Admin access authenticated");
-          }}
           onNavigateHome={() => setView("feed")}
           onExportData={() => navigate("/admin/export")}
           renderLinkManagerContent={renderLinkManagerContent}
         />
         {renderModals()}
+        <EmailAccessModal />
       </>
     );
   }
 
   if (view === "dashboard") {
+    if (!user) {
+      return (
+        <EmailAccessModal
+          mode="gate"
+          title="Enter your Email ID"
+          subtitle="Enter your email ID to view your bookmarks and saved progress—no password required."
+          onBackHome={() => setView("landing")}
+        />
+      );
+    }
     return (
       <div className="min-h-screen bg-[#050810] text-white font-sans">
         <UserDashboard db={db} onSelectItem={handleSelectItem} />
         {renderModals()}
-        <AuthModal />
+        <EmailAccessModal />
       </div>
     );
   }
 
   if (view === "landing") {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-gradient-to-b from-[#0B0F19] to-[#050810] flex items-center justify-center text-white/50">Loading...</div>}>
+      <Suspense fallback={<div className="min-h-screen bg-[#F3F6F1] flex items-center justify-center text-[#46594F] font-medium">Loading...</div>}>
         <LandingPage setView={setView} onSelectTab={(tab) => setCurrentTab(tab as ItemType)} />
         {renderModals()}
-        <AuthModal />
+        <EmailAccessModal />
       </Suspense>
     );
   }
+
+  if (!user) {
+    return (
+      <EmailAccessModal
+        mode="gate"
+        onBackHome={() => setView("landing")}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0B0F19] to-[#050810] text-white font-sans relative z-0 flex">
+    <div className="min-h-screen bg-[#F3F6F1] text-[#0E1F18] font-sans relative z-0 flex">
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150 mix-blend-overlay"></div>
-         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,#000_20%,transparent_100%)]" />
+         <div className="absolute inset-0 bg-[linear-gradient(rgba(11,107,74,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(11,107,74,0.04)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,#000_25%,transparent_100%)]" />
       </div>
 
       {/* Sidebar */}
-      <div className="w-64 border-r border-white/10 bg-gradient-to-b from-[#0B0F19] to-[#050810]/80 backdrop-blur-md hidden md:flex flex-col relative z-10 sticky top-0 h-screen">
-          <div className="p-6 border-b border-[#27272A] flex items-center justify-between">
-              <button onClick={() => setView("landing")} className="font-display font-bold text-xl flex items-center gap-2 hover:opacity-80 transition-opacity tracking-tight">
-                  <LogoIcon size={32} />
-                  DevOps <span className="text-fuchsia-400">Store</span>
+      <div className="w-64 border-r border-[#C9D6CC] bg-[#FFFFFF] hidden md:flex flex-col relative z-10 sticky top-0 h-screen">
+          <div className="p-6 border-b border-[#C9D6CC] flex items-center justify-between">
+              <button onClick={() => setView("landing")} className="font-display font-bold text-xl text-[#0E1F18] flex items-center gap-2 hover:opacity-80 transition-opacity tracking-tight cursor-pointer">
+                  DevOps <span className="text-[#0B6B4A]">Store</span>
               </button>
           </div>
           
           <div className="flex-1 overflow-y-auto p-4 space-y-1 custom-scrollbar">
-              <div className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-2 mt-4 px-2">Collections</div>
+              <div className="text-xs font-semibold text-[#46594F] uppercase tracking-wider mb-2 mt-4 px-2">Collections</div>
               {(["yt", "ypl", "ys", "lp", "tw", "ig", "igp", "th", "blog", "email", "git", "web", "lab"] as ItemType[]).map((t) => (
                   <button
                       key={t}
-                      className={`relative w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 overflow-hidden ${currentTab === t ? "text-fuchsia-400 shadow-[0_0_15px_rgba(232,121,249,0.15)]" : "text-white/60 hover:text-white hover:bg-white/[0.03] border border-transparent"}`}
+                      className={`relative w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 overflow-hidden cursor-pointer ${
+                        currentTab === t
+                          ? "bg-[#0E1F18] text-[#FFFFFF] shadow-sm"
+                          : "text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border border-transparent"
+                      }`}
                       onClick={() => setCurrentTab(t as ItemType)}
                   >
-                      {currentTab === t && (
-                        <>
-                          <div className="absolute inset-0 overflow-hidden rounded-xl z-0 pointer-events-none">
-                            <div className="absolute inset-[-100%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,transparent_0%,transparent_50%,#e879f9_80%,#ffffff_100%)] opacity-70" />
-                          </div>
-                          <div className="absolute inset-[1px] rounded-[11px] bg-[#1a0b1e] z-0" />
-                        </>
-                      )}
-
                       <div className="relative flex items-center gap-3 z-10">
-                        {t === "yt" && <PlayCircle className="w-4 h-4" />}
-                        {t === "ypl" && <PlayCircle className="w-4 h-4 text-red-400" />}
-                        {t === "ys" && <PlayCircle className="w-4 h-4" />}
-                        {t === "lp" && <Linkedin className="w-4 h-4" />}
-                        {t === "tw" && <Twitter className="w-4 h-4 text-sky-400" />}
-                        {t === "ig" && <Instagram className="w-4 h-4 text-pink-400" />}
-                        {t === "th" && <span className="w-4 h-4 text-white flex items-center justify-center font-bold text-lg leading-none">@</span>}
-                        {t === "blog" && <FileText className="w-4 h-4" />}
-                        {t === "email" && <Mail className="w-4 h-4" />}
-                        
-                        {t === "git" && <Github className="w-4 h-4 text-slate-400" />}
-                        {t === "web" && <Globe2 className="w-4 h-4 text-blue-400" />}
-                        {t === "lab" && <svg className="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>}
+                        {t === "yt" && <PlayCircle className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "ypl" && <PlayCircle className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "ys" && <PlayCircle className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "lp" && <Linkedin className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "tw" && <Twitter className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "ig" && <Instagram className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "igp" && <Instagram className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "th" && <span className={`w-4 h-4 flex items-center justify-center font-bold text-lg leading-none ${currentTab === t ? "text-[#A3F069]" : "text-[#0E1F18]"}`}>@</span>}
+                        {t === "blog" && <FileText className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "email" && <Mail className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "git" && <Github className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0E1F18]"}`} />}
+                        {t === "web" && <Globe2 className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
+                        {t === "lab" && <svg className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>}
                         
                         {t === "yt" ? "YouTube" : t === "ypl" ? "Playlists" : t === "ys" ? "Shorts" : t === "lp" ? "LinkedIn Posts" : t === "tw" ? "Twitter/X" : t === "ig" ? "Instagram Reels" : t === "igp" ? "Instagram Posts" : t === "th" ? "Threads" : t === "blog" ? "Blogs" : t === "email" ? "Emails" : t === "git" ? "GitHub" : t === "web" ? "Websites" : t === "lab" ? "Labs" : ""}
                       </div>
                       
-                      <div className={`relative px-2 py-0.5 rounded-full text-[10px] z-10 ${currentTab === t ? "bg-fuchsia-500/10 text-fuchsia-400 border border-fuchsia-500/20" : "bg-white/[0.03] text-white/40 border border-transparent"}`}>
+                      <div className={`relative px-2 py-0.5 rounded-full text-[10px] font-semibold z-10 ${currentTab === t ? "bg-[#A3F069] text-[#0E1F18]" : "bg-[#E4ECE5] text-[#46594F]"}`}>
                           {db[t].length}
                       </div>
                   </button>
@@ -2545,12 +2451,12 @@ function MainApp() {
 
       <div className="flex-1 relative z-10 max-h-screen overflow-y-auto">
         {/* Header */}
-        <header className="sticky top-0 z-20 backdrop-blur-md bg-white/[0.03] border-b border-[#27272A] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 backdrop-blur-md bg-[#FFFFFF]/90 border-b border-[#C9D6CC] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center justify-between w-full md:w-auto gap-3">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setView("landing")}
-                    className="md:hidden text-white/60 hover:text-white transition-colors"
+                    className="md:hidden text-[#46594F] hover:text-[#0E1F18] transition-colors"
                   >
                     <ArrowLeft className="w-5 h-5" />
                   </button>
@@ -2560,7 +2466,7 @@ function MainApp() {
                       setReelsFeedInitialId(null);
                       setIsReelsFeedOpen(true);
                     }}
-                    className="md:hidden px-3 py-1.5 rounded-full bg-gradient-to-r from-pink-600 via-rose-500 to-purple-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-pink-500/25 active:scale-95 transition-all"
+                    className="md:hidden px-3 py-1.5 rounded-full bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
                     title="Watch Insta scrolling video feed"
                   >
                     <Film className="w-3.5 h-3.5" />
@@ -2568,16 +2474,16 @@ function MainApp() {
                   </button>
                 </div>
                 <div className="md:hidden">
-                  <UserNav />
+                  <EmailBadge isLight={true} />
                 </div>
             </div>
 
             {/* Mobile Tabs */}
-             <div className="md:hidden flex overflow-x-auto gap-2 pb-1 no-scrollbar w-full border-b border-[#27272A]">
+             <div className="md:hidden flex overflow-x-auto gap-2 pb-1 no-scrollbar w-full border-b border-[#C9D6CC]">
                 {(["yt", "ypl", "ys", "lp", "tw", "ig", "igp", "th", "blog", "email", "git", "web", "lab"] as ItemType[]).map((t) => (
                   <button
                     key={t}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap border ${currentTab === t ? "bg-fuchsia-500/10 text-fuchsia-400 border-orange-500/20" : "bg-white/[0.03] text-white/60 border-white/10"}`}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap border ${currentTab === t ? "bg-[#0E1F18] text-[#A3F069] border-[#0E1F18]" : "bg-[#F3F6F1] text-[#46594F] border-[#C9D6CC]"}`}
                     onClick={() => setCurrentTab(t as ItemType)}
                   >
                     {t === "yt" ? "YouTube" : t === "ypl" ? "Playlists" : t === "ys" ? "Shorts" : t === "lp" ? "LinkedIn Post" : t === "tw" ? "Twitter/X" : t === "ig" ? "Instagram Reels" : t === "igp" ? "Instagram Posts" : t === "th" ? "Threads" : t === "blog" ? "Blogs" : t === "email" ? "Emails" : t === "git" ? "GitHub" : t === "web" ? "Websites" : t === "lab" ? "Labs" : ""}
@@ -2587,9 +2493,9 @@ function MainApp() {
 
             <div className="flex-1 w-full sm:max-w-xl flex items-center gap-3 mt-2 sm:mt-0">
                 <div className="relative flex-1 group">
-                    <Search className="w-4 h-4 text-white/40 absolute left-4 top-1/2 -translate-y-1/2 group-focus-within:text-fuchsia-400 transition-colors" />
+                    <Search className="w-4 h-4 text-[#46594F] absolute left-4 top-1/2 -translate-y-1/2 group-focus-within:text-[#0B6B4A] transition-colors" />
                     <input
-                        className="w-full bg-white/[0.05] border border-white/10 rounded-full pl-10 pr-10 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50 focus:bg-white/[0.03] transition-all"
+                        className="w-full bg-[#F3F6F1] border border-[#C9D6CC] rounded-full pl-10 pr-10 py-2 text-sm text-[#0E1F18] placeholder-[#46594F]/70 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all"
                         placeholder="Search across all 13 sections (YouTube, GitHub, Labs...)"
                         aria-label="Search all sections globally"
                         value={searchQuery}
@@ -2604,7 +2510,7 @@ function MainApp() {
                           setSearchQuery("");
                           setSearchSectionFilter("all");
                         }}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-1"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#46594F] hover:text-[#0E1F18] transition-colors p-1"
                         title="Clear global search"
                         aria-label="Clear global search"
                       >
@@ -2617,28 +2523,28 @@ function MainApp() {
                     <input
                         type="date"
                         aria-label="Filter by date added"
-                        className="bg-white/[0.05] border border-white/10 rounded-full px-3 py-2 pl-9 text-sm text-slate-200 focus:text-white focus:outline-none focus:border-violet-500/50 focus:bg-white/[0.03] transition-all [&::-webkit-calendar-picker-indicator]:invert [&::-webkit-calendar-picker-indicator]:opacity-50 hover:[&::-webkit-calendar-picker-indicator]:opacity-100 cursor-pointer"
+                        className="bg-[#F3F6F1] border border-[#C9D6CC] rounded-full px-3 py-2 pl-9 text-sm text-[#0E1F18] focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all [&::-webkit-calendar-picker-indicator]:opacity-60 hover:[&::-webkit-calendar-picker-indicator]:opacity-100 cursor-pointer"
                         value={searchDate}
                         onChange={(e) => setSearchDate(e.target.value)}
                         title="Filter by date added"
                     />
-                    <div className="absolute left-3 pointer-events-none text-white/40">
+                    <div className="absolute left-3 pointer-events-none text-[#46594F]">
                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                     </div>
                 </div>
 
                 <button
                     onClick={() => setShowStarredOnly(!showStarredOnly)}
-                    className={`w-9 h-9 flex shrink-0 items-center justify-center rounded-full border transition-all ${showStarredOnly ? "bg-amber-400/10 border-amber-400/20 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.2)]" : "bg-white/[0.05] border-white/10 text-white/40 hover:text-white hover:bg-white/[0.05]"}`}
+                    className={`w-9 h-9 flex shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${showStarredOnly ? "bg-[#A3F069] border-[#0B6B4A]/40 text-[#0E1F18] shadow-sm" : "bg-[#F3F6F1] border-[#C9D6CC] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5]"}`}
                     title="Show Starred Only"
                 >
                     <Star className="w-4 h-4" fill={showStarredOnly ? "currentColor" : "none"} />
                 </button>
 
-                <div className="hidden sm:block w-px h-5 bg-white/10 shrink-0"></div>
+                <div className="hidden sm:block w-px h-5 bg-[#C9D6CC] shrink-0"></div>
 
                 <div className="hidden md:flex items-center shrink-0">
-                  <UserNav />
+                  <EmailBadge isLight={true} />
                 </div>
             </div>
 
@@ -2649,30 +2555,30 @@ function MainApp() {
         <main className="p-6 md:p-8 lg:p-10 max-w-7xl mx-auto min-h-screen">
              <div className="mb-8 flex flex-col gap-6">
                  <div>
-                     <h2 className="text-3xl font-display font-bold text-white mb-2 flex items-center gap-3">
+                     <h2 className="text-3xl font-display font-bold text-[#0E1F18] mb-2 flex items-center gap-3">
                         {searchQuery.trim() ? (
                           <>
-                            <Sparkles className="w-8 h-8 text-fuchsia-400 shrink-0 animate-pulse" />
+                            <Sparkles className="w-8 h-8 text-[#0B6B4A] shrink-0" />
                             <span>Global Search Results</span>
                           </>
                         ) : (
                           currentTab === "yt" ? "YouTube Videos" : currentTab === "ys" ? "YouTube Shorts" : currentTab === "ypl" ? "YouTube Playlists" : currentTab === "lp" ? "LinkedIn Posts" : currentTab === "tw" ? "Twitter/X Posts" : currentTab === "blog" ? "Articles & Blogs" : currentTab === "email" ? "Job Contacts" : currentTab === "git" ? "GitHub Repositories" : currentTab === "ig" ? "Instagram Reels" : currentTab === "igp" ? "Instagram Posts" : currentTab === "lab" ? "Hands-on Labs" : currentTab === "web" ? "Developer Resources" : currentTab === "th" ? "Threads Posts" : ""
                         )}
                      </h2>
-                     <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-white/50">
+                     <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-[#46594F]">
                         {searchQuery.trim() ? (
                           <p>
-                            Searching across all 13 sections of DevOps Store for "<span className="text-white font-medium">{searchQuery}</span>".
+                            Searching across all 13 sections of DevOps Store for "<span className="text-[#0E1F18] font-semibold">{searchQuery}</span>".
                           </p>
                         ) : (
                           <>
                             <p>Your curated collection of {currentTab === "lp" || currentTab === "tw" ? "posts" : currentTab === "git" ? "repositories" : "items"}.</p>
                             
-                            <div className="hidden sm:block w-1.5 h-1.5 rounded-full bg-white/20"></div>
+                            <div className="hidden sm:block w-1.5 h-1.5 rounded-full bg-[#C9D6CC]"></div>
                             
                             <div className="flex items-center gap-4 text-sm font-medium">
-                                <span className="flex items-center gap-1.5"><LayoutGrid className="w-4 h-4 text-white/40" /> {db[currentTab]?.length || 0} Total</span>
-                                <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-amber-400/70" /> {db[currentTab]?.filter((i: any) => i.starred)?.length || 0} Starred</span>
+                                <span className="flex items-center gap-1.5"><LayoutGrid className="w-4 h-4 text-[#0B6B4A]" /> {db[currentTab]?.length || 0} Total</span>
+                                <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-[#0B6B4A]" /> {db[currentTab]?.filter((i: any) => i.starred)?.length || 0} Starred</span>
                             </div>
                           </>
                         )}
@@ -2680,19 +2586,19 @@ function MainApp() {
                  </div>
 
                  {(searchQuery || searchDate || showStarredOnly || selectedLPTag || selectedLabTag || selectedWebTag || selectedIGTag) && (
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 animate-fade-in bg-black/20/[0.02] border border-white/10 rounded-2xl p-4">
-                        <span className="text-xs font-semibold text-white/40 uppercase tracking-wider shrink-0">Active Filters:</span>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 animate-fade-in bg-[#E4ECE5] border border-[#C9D6CC] rounded-2xl p-4">
+                        <span className="text-xs font-semibold text-[#46594F] uppercase tracking-wider shrink-0">Active Filters:</span>
                         <div className="flex flex-wrap items-center gap-2">
                             {searchQuery && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-violet-500/20 to-fuchsia-500/20 border border-fuchsia-500/30 text-fuchsia-300 text-xs font-medium shadow-sm">
-                                    <Sparkles className="w-3 h-3 text-fuchsia-400" />
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0E1F18] text-xs font-medium shadow-sm">
+                                    <Sparkles className="w-3 h-3 text-[#0B6B4A]" />
                                     Global Search: "{searchQuery}"
                                     <button 
                                       onClick={() => {
                                         setSearchQuery("");
                                         setSearchSectionFilter("all");
                                       }} 
-                                      className="hover:text-white ml-1 transition-colors cursor-pointer"
+                                      className="text-[#46594F] hover:text-[#0E1F18] ml-1 transition-colors cursor-pointer"
                                       aria-label="Clear search"
                                     >
                                       <X className="w-3 h-3" />
@@ -2700,39 +2606,39 @@ function MainApp() {
                                 </span>
                             )}
                             {selectedIGTag && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-300 text-xs font-medium">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
                                     Tag: #{selectedIGTag}
-                                    <button onClick={() => setSelectedIGTag("")} className="hover:text-white ml-1 transition-colors"><X className="w-3 h-3" /></button>
+                                    <button onClick={() => setSelectedIGTag("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
                                 </span>
                             )}
                             {selectedLPTag && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-fuchsia-500/10 border border-orange-500/20 text-fuchsia-400 text-xs font-medium">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
                                     Topic: {selectedLPTag}
-                                    <button onClick={() => setSelectedLPTag("")} className="hover:text-white ml-1 transition-colors"><X className="w-3 h-3" /></button>
+                                    <button onClick={() => setSelectedLPTag("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
                                 </span>
                             )}
                             {selectedLabTag && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-medium">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
                                     Lab: {selectedLabTag}
-                                    <button onClick={() => setSelectedLabTag("")} className="hover:text-white ml-1 transition-colors"><X className="w-3 h-3" /></button>
+                                    <button onClick={() => setSelectedLabTag("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
                                 </span>
                             )}
                             {selectedWebTag && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-medium">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
                                     Category: {selectedWebTag}
-                                    <button onClick={() => setSelectedWebTag("")} className="hover:text-white ml-1 transition-colors"><X className="w-3 h-3" /></button>
+                                    <button onClick={() => setSelectedWebTag("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
                                 </span>
                             )}
                             {searchDate && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
                                     Date: {searchDate}
-                                    <button onClick={() => setSearchDate("")} className="hover:text-white ml-1 transition-colors"><X className="w-3 h-3" /></button>
+                                    <button onClick={() => setSearchDate("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
                                 </span>
                             )}
                             {showStarredOnly && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-medium">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#A3F069] border border-[#0B6B4A]/30 text-[#0E1F18] text-xs font-bold">
                                     Starred Only
-                                    <button onClick={() => setShowStarredOnly(false)} className="hover:text-white ml-1 transition-colors"><X className="w-3 h-3" /></button>
+                                    <button onClick={() => setShowStarredOnly(false)} className="hover:text-[#0B6B4A] ml-1 transition-colors"><X className="w-3 h-3" /></button>
                                 </span>
                             )}
                             
@@ -2746,7 +2652,7 @@ function MainApp() {
                                   setSelectedWebTag("");
                                   setSelectedIGTag("");
                                 }}
-                                className="text-xs text-white/40 hover:text-white transition-colors ml-2 font-medium"
+                                className="text-xs text-[#0B6B4A] hover:text-[#0E1F18] transition-colors ml-2 font-semibold cursor-pointer"
                             >
                                 Clear All
                             </button>
@@ -2757,12 +2663,12 @@ function MainApp() {
                  {!searchQuery && currentTab === "lp" && (
                     <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
                       <div className="flex items-center gap-2 font-medium text-sm">
-                        <span className="text-fuchsia-400 shrink-0 mr-2 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> Trending</span>
+                        <span className="text-[#0B6B4A] font-semibold shrink-0 mr-2 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> Trending</span>
                         {["AWS", "Azure", "DevOps", "Terraform", "Linux", "Interview", "Career", "AI", "Networking"].map(tag => (
                             <button
                                 key={tag}
                                 onClick={() => setSelectedLPTag(selectedLPTag === tag ? "" : tag)}
-                                className={`px-4 py-1.5 rounded-full whitespace-nowrap transition-all border ${selectedLPTag === tag ? "bg-fuchsia-500/10 text-fuchsia-400 border-orange-500/30" : "bg-white/[0.05] text-white/60 hover:text-white hover:bg-white/[0.05] border-white/10"}`}
+                                className={`px-4 py-1.5 rounded-full whitespace-nowrap transition-all border cursor-pointer ${selectedLPTag === tag ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] font-semibold" : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
                             >
                                 {tag}
                             </button>
@@ -2774,14 +2680,14 @@ function MainApp() {
                   {!searchQuery && currentTab === "lab" && (
                     <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
                       <div className="flex items-center gap-2 font-medium text-sm">
-                        <span className="text-amber-400 shrink-0 mr-2 flex items-center gap-1.5"><Terminal className="w-4 h-4" /> Lab Filters</span>
+                        <span className="text-[#0B6B4A] font-semibold shrink-0 mr-2 flex items-center gap-1.5"><Terminal className="w-4 h-4" /> Lab Filters</span>
                         {["All", "KodeKloud", "Hands-on", "AWS", "Kubernetes", "DevSecOps", "Docker", "Terraform", "Linux", "CI/CD"].map(tag => {
                           const isSelected = (tag === "All" && !selectedLabTag) || selectedLabTag === tag;
                           return (
                             <button
                               key={tag}
                               onClick={() => setSelectedLabTag(tag === "All" || selectedLabTag === tag ? "" : tag)}
-                              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all border ${isSelected ? "bg-amber-500/15 text-amber-300 border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.15)]" : "bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/[0.08] border-white/10"}`}
+                              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all border cursor-pointer ${isSelected ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] font-semibold shadow-sm" : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
                             >
                               {tag}
                             </button>
@@ -2794,14 +2700,14 @@ function MainApp() {
                   {!searchQuery && currentTab === "web" && (
                     <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
                       <div className="flex items-center gap-2 font-medium text-sm">
-                        <span className="text-blue-400 shrink-0 mr-2 flex items-center gap-1.5"><Globe2 className="w-4 h-4" /> Categories</span>
+                        <span className="text-[#0B6B4A] font-semibold shrink-0 mr-2 flex items-center gap-1.5"><Globe2 className="w-4 h-4" /> Categories</span>
                         {["All", "Documentation", "Cheatsheets", "Kubernetes", "Docker", "DevOps", "Cloud", "Security", "Tools"].map(tag => {
                           const isSelected = (tag === "All" && !selectedWebTag) || selectedWebTag === tag;
                           return (
                             <button
                               key={tag}
                               onClick={() => setSelectedWebTag(tag === "All" || selectedWebTag === tag ? "" : tag)}
-                              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all border ${isSelected ? "bg-blue-500/15 text-blue-300 border-blue-500/40 shadow-[0_0_12px_rgba(59,130,246,0.15)]" : "bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/[0.08] border-white/10"}`}
+                              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all border cursor-pointer ${isSelected ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] font-semibold shadow-sm" : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
                             >
                               {tag}
                             </button>
@@ -2814,14 +2720,14 @@ function MainApp() {
                   {!searchQuery && (currentTab === "ig" || currentTab === "igp") && (
                     <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
                       <div className="flex items-center gap-2 font-medium text-sm">
-                        <span className="text-pink-400 shrink-0 mr-2 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> Topics & Tags</span>
+                        <span className="text-[#0B6B4A] font-semibold shrink-0 mr-2 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> Topics & Tags</span>
                         {["All", "DevOps", "Docker", "Kubernetes", "AWS", "Linux", "Python", "CI/CD", "Cloud", "Architecture"].map(tag => {
                           const isSelected = (tag === "All" && !selectedIGTag) || selectedIGTag.toLowerCase() === tag.toLowerCase();
                           return (
                             <button
                               key={tag}
                               onClick={() => setSelectedIGTag(tag === "All" || selectedIGTag.toLowerCase() === tag.toLowerCase() ? "" : tag)}
-                              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all border ${isSelected ? "bg-pink-500/15 text-pink-300 border-pink-500/40 shadow-[0_0_12px_rgba(236,72,153,0.15)]" : "bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/[0.08] border-white/10"}`}
+                              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all border cursor-pointer ${isSelected ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] font-semibold shadow-sm" : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
                             >
                               {tag === "All" ? tag : `#${tag}`}
                             </button>
@@ -2843,7 +2749,7 @@ function MainApp() {
       {/* Admin Quick Add Modal Dialog */}
       {showAdminModal && (
         <div 
-          className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fade-in"
+          className="fixed inset-0 bg-[#0E1F18]/60 backdrop-blur-md z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fade-in"
           onClick={() => setShowAdminModal(false)}
         >
           <div 
@@ -2851,24 +2757,24 @@ function MainApp() {
             aria-modal="true"
             aria-label="Save Link / Quick Add"
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl bg-[#0d0d0d] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.9)] text-white max-h-[90vh] flex flex-col my-auto"
+            className="relative w-full max-w-3xl bg-[#FFFFFF] border border-[#C9D6CC] rounded-3xl p-6 sm:p-8 shadow-2xl text-[#0E1F18] max-h-[90vh] flex flex-col my-auto"
           >
             {/* Header */}
-            <div className="flex items-center justify-between pb-5 border-b border-[#27272A] shrink-0">
+            <div className="flex items-center justify-between pb-5 border-b border-[#C9D6CC] shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 to-red-600 flex items-center justify-center shadow-lg shadow-orange-500/20">
-                  <Sparkles className="w-5 h-5 text-black" />
+                <div className="w-10 h-10 rounded-2xl bg-[#0B6B4A] flex items-center justify-center shadow-sm">
+                  <Sparkles className="w-5 h-5 text-[#A3F069]" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-display font-bold text-white flex items-center gap-2">
+                  <h2 className="text-xl font-display font-bold text-[#0E1F18] flex items-center gap-2">
                     Save Link / Quick Add
                   </h2>
-                  <p className="text-xs text-white/50">Save links, videos, repos, or contacts directly to your Central Hub</p>
+                  <p className="text-xs text-[#46594F]">Save links, videos, repos, or contacts directly to your Central Hub</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowAdminModal(false)}
-                className="text-white/40 hover:text-white transition-colors bg-white/[0.03] hover:bg-white/[0.05] rounded-full p-2.5"
+                className="text-[#46594F] hover:text-[#0E1F18] transition-colors bg-[#F3F6F1] hover:bg-[#E4ECE5] border border-[#C9D6CC] rounded-full p-2.5"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2878,26 +2784,25 @@ function MainApp() {
             <div className="flex-1 overflow-y-auto py-6 space-y-6 pr-1 custom-scrollbar">
               {/* Category Pills */}
               <div>
-                <label className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-2.5 block">Select Content Type</label>
+                <label className="text-xs font-semibold text-[#46594F] uppercase tracking-wider mb-2.5 block">Select Content Type</label>
                 <div className="flex overflow-x-auto gap-2 pb-2 no-scrollbar">
                   {(["yt", "ypl", "ys", "lp", "tw", "ig", "igp", "th", "blog", "email", "git", "web", "lab"] as ItemType[]).map((t) => (
                     <button
                       key={t}
                       onClick={() => setAdminTab(t as ItemType)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap flex items-center gap-2 border ${adminTab === t ? "bg-gradient-to-r from-violet-600 to-fuchsia-600/15 text-fuchsia-400 border-orange-500/30 shadow-[0_0_15px_rgba(16,185,129,0.15)]" : "bg-white/[0.03] text-white/60 hover:text-white hover:bg-white/[0.05] border-white/10"}`}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap flex items-center gap-2 border cursor-pointer ${adminTab === t ? "bg-[#0E1F18] text-[#A3F069] border-[#0E1F18] shadow-sm" : "bg-[#F3F6F1] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
                     >
                       {t === "yt" && <PlayCircle className="w-3.5 h-3.5" />}
-                      {t === "ypl" && <PlayCircle className="w-3.5 h-3.5 text-red-400" />}
+                      {t === "ypl" && <PlayCircle className="w-3.5 h-3.5" />}
                       {t === "ys" && <PlayCircle className="w-3.5 h-3.5" />}
                       {t === "lp" && <Linkedin className="w-3.5 h-3.5" />}
-                      {t === "tw" && <Twitter className="w-3.5 h-3.5 text-sky-400" />}
-                      {t === "ig" && <Instagram className="w-3.5 h-3.5 text-pink-400" />}
-                      {t === "igp" && <Instagram className="w-3.5 h-3.5 text-pink-500" />}
-                      {t === "th" && <span className="w-3.5 h-3.5 text-white flex items-center justify-center font-bold text-sm leading-none">@</span>}
+                      {t === "tw" && <Twitter className="w-3.5 h-3.5" />}
+                      {t === "ig" && <Instagram className="w-3.5 h-3.5" />}
+                      {t === "igp" && <Instagram className="w-3.5 h-3.5" />}
+                      {t === "th" && <span className="w-3.5 h-3.5 flex items-center justify-center font-bold text-sm leading-none">@</span>}
                       {t === "blog" && <FileText className="w-3.5 h-3.5" />}
                       {t === "email" && <Mail className="w-3.5 h-3.5" />}
-                      
-                      {t === "git" && <Github className="w-3.5 h-3.5 text-slate-400" />}
+                      {t === "git" && <Github className="w-3.5 h-3.5" />}
                       {t === "yt" ? "YouTube" : t === "ypl" ? "Playlists" : t === "ys" ? "Shorts" : t === "lp" ? "LinkedIn Post" : t === "tw" ? "Twitter/X" : t === "ig" ? "Instagram Reels" : t === "igp" ? "Instagram Posts" : t === "th" ? "Threads" : t === "blog" ? "Blogs" : t === "email" ? "Job Contacts" : t === "git" ? "GitHub" : t === "web" ? "Websites" : t === "lab" ? "Labs" : ""}
                     </button>
                   ))}
@@ -2905,17 +2810,17 @@ function MainApp() {
               </div>
 
               {/* Quick Paste Link Box */}
-              <div className="bg-black/20/[0.02] border border-white/10 rounded-2xl p-5 backdrop-blur-sm">
+              <div className="bg-[#F3F6F1] border border-[#C9D6CC] rounded-2xl p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-medium text-white flex items-center gap-2">
-                    <LinkIcon className="w-4 h-4 text-fuchsia-400" />
+                  <span className="text-sm font-semibold text-[#0E1F18] flex items-center gap-2">
+                    <LinkIcon className="w-4 h-4 text-[#0B6B4A]" />
                     Paste URL or Link
                   </span>
-                  <span className="text-xs text-white/40">Auto-detects metadata</span>
+                  <span className="text-xs text-[#46594F]">Auto-detects metadata</span>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <input
-                    className="flex-1 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50 transition-all"
+                    className="flex-1 bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-3 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A] transition-all"
                     placeholder={`Paste ${adminTab === "yt" ? "YouTube" : adminTab === "ypl" ? "Playlist" : adminTab === "ys" ? "Short" : adminTab === "blog" ? "Blog" : adminTab === "lp" ? "LinkedIn Post" : adminTab === "li" ? "LinkedIn Profile" : adminTab === "tw" ? "Twitter/X" : adminTab === "git" ? "GitHub Repo" : adminTab === "ig" ? "Instagram Reels" : adminTab === "igp" ? "Instagram Post" : adminTab === "th" ? "Threads" : adminTab === "web" ? "Website" : adminTab === "lab" ? "Lab/Course" : "Link"} URL...`}
                     value={addInput}
                     onChange={(e) => setAddInput(e.target.value)}
@@ -2924,7 +2829,7 @@ function MainApp() {
                     }}
                   />
                   <button
-                    className="px-5 py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-medium rounded-xl text-sm transition-all disabled:opacity-50 flex items-center justify-center min-w-[110px] cursor-pointer shadow-md"
+                    className="px-5 py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold rounded-xl text-sm transition-all disabled:opacity-50 flex items-center justify-center min-w-[110px] cursor-pointer shadow-sm"
                     onClick={handleAddLink}
                     disabled={loading || !addInput.trim()}
                   >
@@ -2935,17 +2840,17 @@ function MainApp() {
 
               {/* Manual Blog Entry if Blog Selected */}
               {adminTab === "blog" && (
-                <div className="bg-black/20/[0.02] border border-white/10 rounded-2xl p-5 space-y-3">
-                  <h3 className="text-sm font-semibold text-white">Manual Blog Details</h3>
+                <div className="bg-[#F3F6F1] border border-[#C9D6CC] rounded-2xl p-5 space-y-3">
+                  <h3 className="text-sm font-semibold text-[#0E1F18]">Manual Blog Details</h3>
                   <input
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50"
+                    className="w-full bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
                     placeholder="Blog Title *"
                     value={manualBlog.title}
                     onChange={(e) => setManualBlog({ ...manualBlog, title: e.target.value })}
                   />
                   <div className="flex gap-2">
                     <input
-                      className="flex-1 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50"
+                      className="flex-1 bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
                       placeholder="Blog URL *"
                       value={manualBlog.url}
                       onChange={(e) => setManualBlog({ ...manualBlog, url: e.target.value })}
@@ -2953,27 +2858,27 @@ function MainApp() {
                     <button
                       onClick={handleFetchBlogDetails}
                       disabled={!manualBlog.url || loading}
-                      className="px-3 py-2.5 bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 rounded-xl text-xs font-medium text-slate-200 hover:text-white transition-colors"
+                      className="px-3 py-2.5 bg-[#E4ECE5] hover:bg-[#C9D6CC]/70 border border-[#C9D6CC] rounded-xl text-xs font-semibold text-[#0E1F18] transition-colors"
                     >
                       Fetch Auto
                     </button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
-                      className="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50"
+                      className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
                       placeholder="Platform (Medium, Dev.to...)"
                       value={manualBlog.platform}
                       onChange={(e) => setManualBlog({ ...manualBlog, platform: e.target.value })}
                     />
                     <input
-                      className="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50"
+                      className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
                       placeholder="Thumbnail URL (Optional)"
                       value={manualBlog.thumbnail}
                       onChange={(e) => setManualBlog({ ...manualBlog, thumbnail: e.target.value })}
                     />
                   </div>
                   <textarea
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50 h-20 resize-none"
+                    className="w-full bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A] h-20 resize-none"
                     placeholder="Short Description..."
                     value={manualBlog.description}
                     onChange={(e) => setManualBlog({ ...manualBlog, description: e.target.value })}
@@ -2981,7 +2886,7 @@ function MainApp() {
                   <button
                     onClick={handleManualBlogSubmit}
                     disabled={!manualBlog.title || !manualBlog.url || loading}
-                    className="w-full py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-black font-semibold rounded-xl text-sm transition-all duration-300 disabled:opacity-50"
+                    className="w-full py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold rounded-xl text-sm transition-all duration-300 disabled:opacity-50"
                   >
                     {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Blog"}
                   </button>
@@ -2990,12 +2895,12 @@ function MainApp() {
 
               {/* Contact Entry if Email or HR Email Selected */}
               {(adminTab === "email" ) && (
-                <div className="bg-black/20/[0.02] border border-white/10 rounded-2xl p-5 space-y-3">
+                <div className="bg-[#F3F6F1] border border-[#C9D6CC] rounded-2xl p-5 space-y-3">
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-sm font-semibold text-white">Add "Job Contact"</h3>
+                    <h3 className="text-sm font-semibold text-[#0E1F18]">Add "Job Contact"</h3>
                     <button
                       onClick={() => setIsBulkEmail(!isBulkEmail)}
-                      className="text-xs bg-white/[0.05] hover:bg-black/20/20 px-3 py-1 rounded-full transition-colors"
+                      className="text-xs bg-[#E4ECE5] hover:bg-[#C9D6CC]/70 text-[#0E1F18] font-semibold px-3 py-1 rounded-full transition-colors border border-[#C9D6CC]"
                     >
                       {isBulkEmail ? "Single Mode" : "Bulk Mode"}
                     </button>
@@ -3004,7 +2909,7 @@ function MainApp() {
                   {isBulkEmail ? (
                     <div className="space-y-3">
                       <select
-                        className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50"
+                        className="w-full bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] focus:outline-none focus:border-[#0B6B4A]"
                         value={bulkRole}
                         onChange={(e) => setBulkRole(e.target.value)}
                       >
@@ -3014,7 +2919,7 @@ function MainApp() {
                         ))}
                       </select>
                       <textarea
-                        className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50 h-28 resize-none font-mono text-xs"
+                        className="w-full bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A] h-28 resize-none font-mono text-xs"
                         placeholder={`Paste emails...\ncompany@email.com\nCompany Name, company@email.com`}
                         value={bulkEmailText}
                         onChange={(e) => setBulkEmailText(e.target.value)}
@@ -3022,7 +2927,7 @@ function MainApp() {
                       <button
                         onClick={handleBulkEmailSubmit}
                         disabled={!bulkEmailText.trim() || loading}
-                        className="w-full py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-black font-semibold rounded-xl text-sm transition-all"
+                        className="w-full py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold rounded-xl text-sm transition-all"
                       >
                         {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Bulk Contacts"}
                       </button>
@@ -3031,13 +2936,13 @@ function MainApp() {
                     <div className="space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <input
-                          className="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50"
+                          className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
                           placeholder="Company *"
                           value={manualEmail.company}
                           onChange={(e) => setManualEmail({ ...manualEmail, company: e.target.value })}
                         />
                         <input
-                          className="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50"
+                          className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
                           placeholder="Email Address *"
                           value={manualEmail.email}
                           onChange={(e) => setManualEmail({ ...manualEmail, email: e.target.value })}
@@ -3045,7 +2950,7 @@ function MainApp() {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <select
-                          className="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50"
+                          className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] focus:outline-none focus:border-[#0B6B4A]"
                           value={manualEmail.role}
                           onChange={(e) => setManualEmail({ ...manualEmail, role: e.target.value })}
                         >
@@ -3055,7 +2960,7 @@ function MainApp() {
                           ))}
                         </select>
                         <input
-                          className="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-500/50"
+                          className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
                           placeholder="Notes (Optional)"
                           value={manualEmail.notes}
                           onChange={(e) => setManualEmail({ ...manualEmail, notes: e.target.value })}
@@ -3064,7 +2969,7 @@ function MainApp() {
                       <button
                         onClick={handleManualEmailSubmit}
                         disabled={!manualEmail.company || !manualEmail.email || loading}
-                        className="w-full py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-black font-semibold rounded-xl text-sm transition-all"
+                        className="w-full py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold rounded-xl text-sm transition-all"
                       >
                         {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Contact"}
                       </button>
@@ -3075,20 +2980,20 @@ function MainApp() {
             </div>
 
             {/* Footer */}
-            <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/50 shrink-0">
+            <div className="pt-4 border-t border-[#C9D6CC] flex items-center justify-between text-xs text-[#46594F] shrink-0">
               <button
                 onClick={() => {
                   setShowAdminModal(false);
                   setView("admin");
                 }}
-                className="text-fuchsia-400 hover:underline font-medium flex items-center gap-1.5"
+                className="text-[#0B6B4A] hover:underline font-semibold flex items-center gap-1.5"
               >
                 <Settings className="w-3.5 h-3.5" />
                 Open Full Admin Dashboard
               </button>
               <button
                 onClick={() => setShowAdminModal(false)}
-                className="px-4 py-2 bg-white/[0.05] hover:bg-black/20/20 text-white rounded-xl transition-colors font-medium text-xs"
+                className="px-4 py-2 bg-[#E4ECE5] hover:bg-[#C9D6CC]/70 text-[#0E1F18] rounded-xl transition-colors font-semibold text-xs border border-[#C9D6CC]"
               >
                 Done
               </button>
@@ -3099,22 +3004,22 @@ function MainApp() {
 
       {/* Toast */}
       <div
-        className={`fixed bottom-6 right-6 bg-[#09090B] border ${toastMsg?.err ? "border-red-500/30 shadow-[0_0_20px_rgba(239,68,68,0.1)]" : "border-fuchsia-500/30 shadow-[0_0_20px_rgba(217,70,239,0.15)]"} rounded-xl px-5 py-3 text-sm font-semibold flex items-center gap-3 transition-all duration-300 z-[999] ${toastMsg ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-4 scale-95 pointer-events-none"}`}
+        className={`fixed bottom-6 right-6 bg-[#0E1F18] border ${toastMsg?.err ? "border-red-500/40 shadow-lg" : "border-[#0B6B4A] shadow-lg"} rounded-xl px-5 py-3 text-sm font-semibold flex items-center gap-3 transition-all duration-300 z-[999] ${toastMsg ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-4 scale-95 pointer-events-none"}`}
       >
         <div
-          className={`w-5 h-5 rounded-full flex items-center justify-center ${toastMsg?.err ? "bg-red-500" : "bg-gradient-to-r from-violet-600 to-fuchsia-600"}`}
+          className={`w-5 h-5 rounded-full flex items-center justify-center ${toastMsg?.err ? "bg-red-500" : "bg-[#A3F069]"}`}
         >
           {toastMsg?.err ? (
             <X className="w-3 h-3 text-white" />
           ) : (
-            <Check className="w-3 h-3 text-white" />
+            <Check className="w-3 h-3 text-[#0E1F18]" />
           )}
         </div>
-        <span className={toastMsg?.err ? "text-red-400" : "text-fuchsia-100"}>{toastMsg?.msg}</span>
+        <span className={toastMsg?.err ? "text-red-300" : "text-[#F3F6F1]"}>{toastMsg?.msg}</span>
       </div>
 
-      {/* Global Auth Modal for Protected Content & Logins */}
-      <AuthModal />
+      {/* Global Email-ID-Only Access Modal */}
+      <EmailAccessModal />
 
       {/* Custom Keyframes for Animations */}
       <style dangerouslySetInnerHTML={{__html: `

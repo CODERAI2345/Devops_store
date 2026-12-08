@@ -8,24 +8,17 @@ export function TWCard({ item, onStar, onCopy, onClick, showToast }: any) {
 
   return (
     <div
-      className="group h-[500px] relative rounded-xl bg-[#2f3336] hover:shadow-[0_8px_30px_rgba(29,155,240,0.15)] hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+      className="group h-[500px] relative rounded-2xl bg-[#FFFFFF] border border-[#C9D6CC] hover:border-[#0B6B4A] hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col overflow-hidden"
       onClick={onClick}
     >
-      {/* Outer animated spark wrapper (shows through the 2px inner margin) */}
-      <div className="absolute inset-0 overflow-hidden rounded-xl z-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        <div className="absolute inset-[-100%] animate-[spin_2.5s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,transparent_0%,transparent_50%,#1d9bf0_80%,#ffffff_100%)]" />
-      </div>
-
-      {/* Inner Card Layer */}
-      <div className="relative m-[2px] rounded-[10px] bg-black hover:bg-[#080808] flex flex-col overflow-hidden z-10 h-[calc(100%-4px)] transition-colors">
-        {/* Header */}
-      <div className="p-3 flex items-center justify-between shrink-0 bg-black">
+      {/* Header */}
+      <div className="p-3 border-b border-[#C9D6CC] flex items-center justify-between shrink-0 bg-[#E4ECE5]/70">
         <div className="flex items-center gap-2">
           <div className="flex items-center justify-center shrink-0">
-            <Twitter className="w-5 h-5 text-[#e7e9ea]" fill="currentColor" />
+            <Twitter className="w-5 h-5 text-[#0B6B4A]" fill="currentColor" />
           </div>
           <div className="flex flex-col">
-            <span className="text-[13px] font-bold text-[#e7e9ea]">
+            <span className="text-[13px] font-bold text-[#0E1F18]">
               Post
             </span>
           </div>
@@ -37,8 +30,8 @@ export function TWCard({ item, onStar, onCopy, onClick, showToast }: any) {
               e.stopPropagation();
               onStar();
             }}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-[#181818] shrink-0 ${
-              item.starred ? "text-amber-400" : "text-[#71767b]"
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 ${
+              item.starred ? "bg-[#A3F069] text-[#0E1F18]" : "text-[#46594F] hover:bg-[#FFFFFF]"
             }`}
           >
             <Star className="w-4 h-4" fill={item.starred ? "currentColor" : "none"} />
@@ -48,7 +41,7 @@ export function TWCard({ item, onStar, onCopy, onClick, showToast }: any) {
               e.stopPropagation();
               onCopy();
             }}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors text-[#71767b] hover:bg-[#181818] hover:text-[#1d9bf0] shrink-0"
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors text-[#46594F] hover:bg-[#FFFFFF] hover:text-[#0B6B4A] shrink-0"
           >
             <Copy className="w-4 h-4" />
           </button>
@@ -56,7 +49,7 @@ export function TWCard({ item, onStar, onCopy, onClick, showToast }: any) {
       </div>
 
       {/* Embed or Fallback */}
-      <div className="flex-1 relative bg-black flex flex-col">
+      <div className="flex-1 relative bg-[#F3F6F1] flex flex-col">
         {embedUrl ? (
           <iframe
              src={embedUrl}
@@ -65,34 +58,34 @@ export function TWCard({ item, onStar, onCopy, onClick, showToast }: any) {
              frameBorder="0"
              allowFullScreen
              title="Embedded post"
-             className="w-full h-full absolute inset-0 bg-black"
+             className="w-full h-full absolute inset-0 bg-[#FFFFFF]"
              style={{ overflowY: "auto" }}
            />
         ) : (
-          <div className="absolute inset-0 p-4 overflow-y-auto custom-scrollbar flex flex-col">
+          <div className="absolute inset-0 p-4 overflow-y-auto custom-scrollbar flex flex-col bg-[#FFFFFF]">
             <div className="flex items-start gap-3 mb-2">
-               <div className="w-10 h-10 rounded-full bg-[#16181c] flex items-center justify-center shrink-0">
-                 <Twitter className="w-5 h-5 text-[#71767b]" />
+               <div className="w-10 h-10 rounded-full bg-[#E4ECE5] flex items-center justify-center shrink-0">
+                 <Twitter className="w-5 h-5 text-[#0B6B4A]" />
                </div>
                <div className="flex flex-col">
-                 <span className="text-[15px] font-bold text-[#e7e9ea] hover:underline cursor-pointer">
+                 <span className="text-[15px] font-bold text-[#0E1F18] hover:underline cursor-pointer">
                    {item.title || "X User"}
                  </span>
-                 <span className="text-[15px] text-[#71767b]">{handle}</span>
+                 <span className="text-[14px] text-[#46594F]">{handle}</span>
                </div>
             </div>
             
             {item.description ? (
-              <p className="text-[15px] text-[#e7e9ea] leading-normal whitespace-pre-wrap font-normal mb-3">
+              <p className="text-[15px] text-[#0E1F18] leading-normal whitespace-pre-wrap font-normal mb-3">
                 {item.description}
               </p>
             ) : (
-              <div className="flex flex-col items-center justify-center py-6 opacity-50 space-y-2">
-                 <p className="text-[15px] text-[#71767b] font-normal">No text content available.</p>
+              <div className="flex flex-col items-center justify-center py-6 opacity-70 space-y-2">
+                 <p className="text-[15px] text-[#46594F] font-normal">No text content available.</p>
               </div>
             )}
             
-            <div className="text-[15px] text-[#71767b] hover:underline cursor-pointer mt-auto pt-2 border-t border-[#2f3336]">
+            <div className="text-[13px] text-[#46594F] hover:underline cursor-pointer mt-auto pt-2 border-t border-[#C9D6CC]">
                {item.date || "Just now"}
             </div>
           </div>
@@ -102,15 +95,14 @@ export function TWCard({ item, onStar, onCopy, onClick, showToast }: any) {
       {/* Clickable footer affordance */}
       <div 
         onClick={onClick}
-        className="p-2.5 px-3 bg-[#16181c] border-t border-[#2f3336] flex items-center justify-between text-xs text-[#1d9bf0] hover:bg-[#1d2226] transition-colors cursor-pointer shrink-0 z-20"
+        className="p-2.5 px-3 bg-[#E4ECE5]/70 border-t border-[#C9D6CC] flex items-center justify-between text-xs text-[#0B6B4A] hover:bg-[#E4ECE5] transition-colors cursor-pointer shrink-0 z-20"
       >
-        <span className="flex items-center gap-1.5 font-semibold text-white/90">
-          <Maximize2 className="w-3.5 h-3.5 text-[#1d9bf0]" /> Pop up to see full post & notes
+        <span className="flex items-center gap-1.5 font-semibold text-[#0E1F18]">
+          <Maximize2 className="w-3.5 h-3.5 text-[#0B6B4A]" /> Pop up to see full post & notes
         </span>
-        <span className="text-[11px] text-[#1d9bf0] flex items-center gap-0.5">
+        <span className="text-[11px] font-semibold text-[#0B6B4A] flex items-center gap-0.5">
           Expand <ArrowUpRight className="w-3 h-3" />
         </span>
-      </div>
       </div>
     </div>
   );

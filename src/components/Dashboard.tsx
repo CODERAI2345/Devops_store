@@ -14,7 +14,7 @@ import {
   LogOut,
   Maximize2
 } from "lucide-react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../context/AuthContext";
 import { HubDB, HubItem, ItemType } from "../types";
 import { LogoIcon } from "./LogoIcon";
 
@@ -25,7 +25,7 @@ interface DashboardProps {
 }
 
 export function Dashboard({ db, onBack, onSelectItem }: DashboardProps) {
-  const { user, profile, userProgress, userBookmarks, toggleProgress, toggleBookmark, logout } = useAuth();
+  const { user, profile, userProgress, userBookmarks, toggleProgress, toggleBookmark, openEmailModal } = useAuth();
 
   const userName = profile?.name || user?.displayName || (user?.email ? user.email.split("@")[0] : "DevOps Engineer");
 
@@ -82,21 +82,20 @@ export function Dashboard({ db, onBack, onSelectItem }: DashboardProps) {
             <span>Back to Library</span>
           </button>
           <div className="hidden sm:flex items-center gap-2 font-display font-bold text-lg">
-            <LogoIcon size={26} />
             <span>DevOps <span className="text-fuchsia-400">Store</span></span>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <span className="text-xs text-slate-400 hidden sm:inline">
-            Logged in as <strong className="text-white">{userName}</strong>
+            Email: <strong className="text-white">{user?.email || userName}</strong>
           </span>
           <button
-            onClick={() => logout()}
-            className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-300 px-3 py-1.5 rounded-xl border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 transition-colors"
+            onClick={() => openEmailModal("Enter a different email ID to switch your workspace.")}
+            className="flex items-center gap-1.5 text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.1] transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            <span>Change Email</span>
           </button>
         </div>
       </header>

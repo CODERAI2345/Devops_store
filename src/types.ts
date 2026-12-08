@@ -190,7 +190,7 @@ export interface AccessLog {
   user_email?: string;
   user_name?: string;
   login_time: any;
-  auth_method: "google" | "github" | "phone" | "password";
+  auth_method: "email" | "google" | "github" | "phone" | "password";
   device_browser: string;
   ip_address?: string;
   status: "success" | "failed";
