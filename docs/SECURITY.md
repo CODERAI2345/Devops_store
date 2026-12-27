@@ -6,7 +6,7 @@ This document transparently summarizes the current security posture of **DevOps 
 
 ### 1. Unrestricted Firestore Security Rules (Critical)
 
-Although `isSignedIn()`, `isOwner()`, `isAdmin()`, and `isValidItem()` helper functions are defined at the top of [firestore.rules](./firestore.rules), the active collection rules currently bypass them:
+Although `isSignedIn()`, `isOwner()`, `isAdmin()`, and `isValidItem()` helper functions are defined at the top of [firestore.rules](../firestore.rules), the active collection rules currently bypass them:
 
 | Collection | Current Rule | Risk |
 | --- | --- | --- |

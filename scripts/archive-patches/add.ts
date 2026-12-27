@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore, doc, setDoc } from "firebase/firestore";
-import firebaseConfig from "./firebase-applet-config.json" assert { type: "json" };
+import firebaseConfig from "../../firebase-applet-config.json" assert { type: "json" };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -8,7 +8,7 @@ const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 const id = Date.now();
 const item = {
   id,
-  type: "yt",
+  type: "ypl",
   url: "https://youtube.com/playlist?list=PLdpzxOOAlwvIcxgCUyBHVOcWs0Krjx9xR&si=wFvL7dN1WB1yygG2",
   date: new Date().toLocaleDateString("en-IN", {
     day: "numeric",

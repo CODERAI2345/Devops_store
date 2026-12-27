@@ -18,7 +18,7 @@
 
 ## 2. Color Tokens
 
-Defined on `:root` in [src/index.css](./src/index.css) with `color-scheme: light dark`, `light-dark()`, `prefers-color-scheme` fallbacks, and Forced Colors Mode overrides.
+Defined on `:root` in [src/index.css](../src/index.css) with `color-scheme: light dark`, `light-dark()`, `prefers-color-scheme` fallbacks, and Forced Colors Mode overrides.
 
 | Token | Light Mode (Alabaster) | Dark Mode (Obsidian) | Usage |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Defined on `:root` in [src/index.css](./src/index.css) with `color-scheme: light
 
 ## 3. Typography
 
-Loaded in [src/index.css](./src/index.css):
+Loaded in [src/index.css](../src/index.css):
 
 | Role | Family | Weight / Style | Tracking & Leading |
 | --- | --- | --- | --- |

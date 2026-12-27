@@ -8,13 +8,13 @@ A full-stack Progressive Web App (PWA) for curating, categorizing, searching, an
 
 | Document | Purpose |
 | --- | --- |
-| [DESIGN.md](./DESIGN.md) | Unified Obsidian × Alabaster design tokens, typography, components, and Home/Feed parity |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | System diagram, layer responsibilities, routing, data model, caching, and design system |
-| [APIS.md](./APIS.md) | Express API endpoints, query params, response payloads, error codes, and frontend callers |
-| [WORKFLOWS.md](./WORKFLOWS.md) | End-to-end flows for link ingestion, sync, email access, Reels feed, admin, and exports |
-| [DEPLOYMENT.md](./DEPLOYMENT.md) | Local, server, and Vercel deployment notes, environment variables, and PWA setup |
-| [SECURITY.md](./SECURITY.md) | Current security posture, known gaps in `firestore.rules`/auth/proxy, and hardening plan |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | Dev setup, coding conventions, adding new content types, and repository hygiene |
+| [DESIGN.md](./docs/DESIGN.md) | Unified Obsidian × Alabaster design tokens, typography, components, and Home/Feed parity |
+| [ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System diagram, layer responsibilities, routing, data model, caching, and design system |
+| [APIS.md](./docs/APIS.md) | Express API endpoints, query params, response payloads, error codes, and frontend callers |
+| [WORKFLOWS.md](./docs/WORKFLOWS.md) | End-to-end flows for link ingestion, sync, email access, Reels feed, admin, and exports |
+| [DEPLOYMENT.md](./docs/DEPLOYMENT.md) | Local, server, and Vercel deployment notes, environment variables, and PWA setup |
+| [SECURITY.md](./docs/SECURITY.md) | Current security posture, known gaps in `firestore.rules`/auth/proxy, and hardening plan |
+| [CONTRIBUTING.md](./docs/CONTRIBUTING.md) | Dev setup, coding conventions, adding new content types, and repository hygiene |
 
 ## Key Features
 
@@ -54,7 +54,7 @@ npm install
 
 ### 3. Configure Environment
 
-Copy `.env.example` to `.env` and fill in your values (see [DEPLOYMENT.md](./DEPLOYMENT.md#environment-variables) for details):
+Copy `.env.example` to `.env` and fill in your values (see [DEPLOYMENT.md](./docs/DEPLOYMENT.md#environment-variables) for details):
 
 ```bash
 cp .env.example .env
@@ -75,7 +75,7 @@ This runs `tsx server.ts`, which starts Express on `http://localhost:3000`, moun
 | Command | Script | Description |
 | --- | --- | --- |
 | `npm run dev` | `tsx server.ts` | Start full-stack dev server (Express API + Vite HMR) on port `3000` |
-| `npm run start` | `node server.ts` | Production start script (see note in [DEPLOYMENT.md](./DEPLOYMENT.md)) |
+| `npm run start` | `node server.ts` | Production start script (see note in [DEPLOYMENT.md](./docs/DEPLOYMENT.md)) |
 | `npm run build` | `vite build` | Build frontend bundle into `dist/` with vendor chunk splitting |
 | `npm run preview` | `vite preview` | Preview static `dist/` build (does **not** run Express `/api/*` routes) |
 | `npm run clean` | `rm -rf dist` | Remove the production build output directory |
@@ -137,12 +137,16 @@ Devops_store/
 │       ├── DevOpsAnimations.tsx / PipelineAnimation.tsx / AwsIcons.tsx / LogoIcon.tsx
 │       ├── ErrorBoundary.tsx / AnalyticsDashboard.tsx / Dashboard.tsx
 │       └── admin/             # AdminLayout, Overview, Users, Activity, Content, AccessLogs, Settings
-└── (root *.cjs / *.js / *.ts) # ~159 leftover one-off patch/fix/test scripts
+├── docs/                      # Design, architecture, API, workflow, deploy, security & contributing docs
+└── scripts/                   # Non-runtime utility, debug & archived patch scripts
+    ├── tools/                 # Icon generator, category helper, animations playground
+    ├── debug/                 # Ad-hoc DB/scraper test scripts & sample db.json
+    └── archive-patches/       # Historical one-off codemod/patch scripts
 ```
 
 ## Important Caveats
 
-1. **Open Firestore Rules**: `firestore.rules` currently allows public read/write/delete on most collections (`if true`). Review [SECURITY.md](./SECURITY.md) before exposing to untrusted production traffic.
+1. **Open Firestore Rules**: `firestore.rules` currently allows public read/write/delete on most collections (`if true`). Review [SECURITY.md](./docs/SECURITY.md) before exposing to untrusted production traffic.
 2. **Client-Side Admin Gate**: Admin access is determined by a hardcoded email allowlist (`kailashee042@gmail.com`) without Firebase Auth password/OAuth verification.
 3. **Vercel Static Rewrite**: `vercel.json` rewrites all routes to `/index.html`, so Express API routes in `server.ts` will not execute on a static-only Vercel deployment.
-4. **Root Script Clutter**: The repository root contains 159 one-off patch/fix/test scripts (e.g., `patch_*.cjs`, `fix_*.cjs`, `test-*.ts`) that are not part of the runtime build.
+4. **Archived Scripts**: Historical one-off patch/fix/test scripts are kept under `scripts/archive-patches/` and `scripts/debug/` (outside the runtime build). See [scripts/README.md](./scripts/README.md).

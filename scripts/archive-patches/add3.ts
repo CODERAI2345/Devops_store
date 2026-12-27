@@ -1,4 +1,4 @@
-import firebaseConfig from "./firebase-applet-config.json" assert { type: "json" };
+import firebaseConfig from "../../firebase-applet-config.json" assert { type: "json" };
 
 const id = Date.now();
 const item = {
