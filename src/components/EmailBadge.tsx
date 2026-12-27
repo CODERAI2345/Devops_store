@@ -7,7 +7,7 @@ interface EmailBadgeProps {
   isLight?: boolean;
 }
 
-export const EmailBadge: React.FC<EmailBadgeProps> = ({ isLight = true }) => {
+export const EmailBadge: React.FC<EmailBadgeProps> = () => {
   const { user, openEmailModal } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -28,14 +28,16 @@ export const EmailBadge: React.FC<EmailBadgeProps> = ({ isLight = true }) => {
       <button
         type="button"
         onClick={() => openEmailModal()}
-        className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-          isLight
-            ? "bg-[#FFFFFF] border-[#C9D6CC] text-[#0E1F18] hover:bg-[#E4ECE5] hover:border-[#0B6B4A]/40 shadow-xs"
-            : "bg-[#163026] border-[#C9D6CC]/25 text-[#F3F6F1] hover:bg-[#1e3d31]"
-        }`}
+        className="inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+        style={{
+          backgroundColor: "var(--ed-tray)",
+          borderColor: "var(--ed-line)",
+          color: "var(--ed-ink)",
+          outlineColor: "var(--ed-signal)",
+        }}
       >
-        <Mail className={`w-3.5 h-3.5 ${isLight ? "text-[#0B6B4A]" : "text-[#A3F069]"}`} />
-        <span>Enter Email</span>
+        <Mail className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+        <span>Sign in</span>
       </button>
     );
   }
@@ -47,31 +49,51 @@ export const EmailBadge: React.FC<EmailBadgeProps> = ({ isLight = true }) => {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer max-w-[220px] ${
-          isLight
-            ? "bg-[#FFFFFF] border-[#C9D6CC] text-[#0E1F18] hover:bg-[#E4ECE5] shadow-xs"
-            : "bg-[#163026] border-[#C9D6CC]/25 text-[#F3F6F1] hover:bg-[#1e3d31]"
-        }`}
+        className="inline-flex max-w-[210px] items-center gap-2 rounded-full border py-1 pl-1 pr-2.5 text-xs font-medium transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+        style={{
+          backgroundColor: "var(--ed-tray)",
+          borderColor: "var(--ed-line)",
+          color: "var(--ed-ink)",
+          outlineColor: "var(--ed-signal)",
+        }}
         title={user.email}
+        aria-expanded={open}
       >
-        <span className="w-6 h-6 rounded-full bg-[#0B6B4A] text-[#FFFFFF] font-bold text-[11px] flex items-center justify-center shrink-0">
+        <span
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold"
+          style={{
+            backgroundColor: "var(--ed-accent)",
+            color: "var(--ed-accent-ink)",
+          }}
+        >
           {initial}
         </span>
-        <span className="truncate hidden sm:inline">{user.email}</span>
-        <ChevronDown className={`w-3.5 h-3.5 shrink-0 ${isLight ? "text-[#46594F]" : "text-[#C9D6CC]"}`} />
+        <span className="hidden truncate sm:inline">{user.email}</span>
+        <ChevronDown
+          className="h-3.5 w-3.5 shrink-0 opacity-60"
+          strokeWidth={1.6}
+          aria-hidden="true"
+        />
       </button>
 
       {open && (
         <div
-          className={`absolute right-0 mt-2 w-64 rounded-2xl border shadow-xl p-2 z-50 ${
-            isLight
-              ? "bg-[#FFFFFF] border-[#C9D6CC] text-[#0E1F18]"
-              : "bg-[#0E1F18] border-[#C9D6CC]/25 text-[#F3F6F1]"
-          }`}
+          className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)]"
+          style={{
+            backgroundColor: "var(--ed-surface)",
+            borderColor: "var(--ed-line-strong)",
+            color: "var(--ed-ink)",
+          }}
         >
-          <div className={`px-3 py-2.5 border-b mb-1.5 ${isLight ? "border-[#E4ECE5]" : "border-white/10"}`}>
-            <div className="text-xs font-semibold truncate">{user.displayName}</div>
-            <div className={`text-[11px] font-mono truncate ${isLight ? "text-[#46594F]" : "text-[#C9D6CC]"}`}>
+          <div
+            className="mb-1 border-b px-3 py-2.5"
+            style={{ borderColor: "var(--ed-line)" }}
+          >
+            <div className="truncate text-xs font-semibold">{user.displayName}</div>
+            <div
+              className="truncate font-mono text-[11px]"
+              style={{ color: "var(--ed-muted)" }}
+            >
               {user.email}
             </div>
           </div>
@@ -82,11 +104,19 @@ export const EmailBadge: React.FC<EmailBadgeProps> = ({ isLight = true }) => {
               setOpen(false);
               navigate("/dashboard");
             }}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-              isLight ? "hover:bg-[#E4ECE5] text-[#0E1F18]" : "hover:bg-white/10 text-[#F3F6F1]"
-            }`}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer hover:opacity-100"
+            style={{
+              color: "var(--ed-ink)",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--ed-tray)")}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
           >
-            <LayoutDashboard className={`w-3.5 h-3.5 ${isLight ? "text-[#0B6B4A]" : "text-[#A3F069]"}`} />
+            <LayoutDashboard
+              className="h-3.5 w-3.5"
+              style={{ color: "var(--ed-signal)" }}
+              strokeWidth={1.6}
+              aria-hidden="true"
+            />
             <span>My Dashboard</span>
           </button>
         </div>

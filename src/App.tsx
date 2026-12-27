@@ -46,6 +46,8 @@ import {
   Bookmark,
   CheckCircle2,
   Film,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { YTCard, YPLCard, YSCard, LICard, LPCard, BlogCard, EmailCard, TWCard, GitCard, IGCard, THCard, WebCard, LabCard } from "./components/Cards";
 import { Modal } from "./components/Modal";
@@ -99,21 +101,55 @@ interface FeedCardItemProps {
   isGlobalSearch?: boolean;
 }
 
+const FEED_NAV_GROUPS: Array<{ label: string; tabs: Array<{ id: ItemType; name: string }> }> = [
+  {
+    label: "Video",
+    tabs: [
+      { id: "yt", name: "YouTube" },
+      { id: "ypl", name: "Playlists" },
+      { id: "ys", name: "Shorts" },
+    ],
+  },
+  {
+    label: "Engineering",
+    tabs: [
+      { id: "git", name: "GitHub" },
+      { id: "lab", name: "Hands-on Labs" },
+      { id: "web", name: "Websites" },
+      { id: "blog", name: "Blogs" },
+    ],
+  },
+  {
+    label: "Social",
+    tabs: [
+      { id: "lp", name: "LinkedIn Posts" },
+      { id: "tw", name: "X / Twitter" },
+      { id: "th", name: "Threads" },
+      { id: "ig", name: "Instagram Reels" },
+      { id: "igp", name: "Instagram Posts" },
+    ],
+  },
+  {
+    label: "Career",
+    tabs: [{ id: "email", name: "Hiring Contacts" }],
+  },
+];
+
 const GLOBAL_SECTION_META: Record<string, { name: string; icon: string; color: string }> = {
-  yt: { name: "YouTube", icon: "▶", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  ypl: { name: "Playlist", icon: "📑", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  ys: { name: "Shorts", icon: "⚡", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  lp: { name: "LinkedIn Post", icon: "💼", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  li: { name: "LinkedIn Member", icon: "👤", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  tw: { name: "Twitter/X", icon: "𝕏", color: "bg-[#E4ECE5] text-[#0E1F18] border-[#C9D6CC]" },
-  ig: { name: "Instagram Reel", icon: "📸", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  igp: { name: "Instagram Post", icon: "🖼", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  th: { name: "Threads", icon: "@", color: "bg-[#E4ECE5] text-[#0E1F18] border-[#C9D6CC]" },
-  blog: { name: "Blog Article", icon: "📝", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  email: { name: "Job Contact", icon: "✉", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  git: { name: "GitHub Repo", icon: "🐙", color: "bg-[#E4ECE5] text-[#0E1F18] border-[#C9D6CC]" },
-  web: { name: "Web Resource", icon: "🌐", color: "bg-[#E4ECE5] text-[#0B6B4A] border-[#C9D6CC]" },
-  lab: { name: "Hands-on Lab", icon: "⚡", color: "bg-[#A3F069]/35 text-[#0E1F18] border-[#0B6B4A]/30" },
+  yt: { name: "YouTube", icon: "▶", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  ypl: { name: "Playlist", icon: "▤", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  ys: { name: "Shorts", icon: "⚡", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  lp: { name: "LinkedIn Post", icon: "in", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  li: { name: "LinkedIn Member", icon: "●", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  tw: { name: "X / Twitter", icon: "𝕏", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  ig: { name: "Instagram Reel", icon: "◎", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  igp: { name: "Instagram Post", icon: "▢", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  th: { name: "Threads", icon: "@", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  blog: { name: "Blog Article", icon: "¶", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  email: { name: "Hiring Contact", icon: "✉", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  git: { name: "GitHub Repo", icon: "⌘", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  web: { name: "Web Resource", icon: "◈", color: "bg-[var(--ed-tray)] text-[var(--ed-ink)] border-[var(--ed-line)]" },
+  lab: { name: "Hands-on Lab", icon: "△", color: "bg-[var(--ed-tray)] text-[var(--ed-signal)] border-[var(--ed-line-strong)]" },
 };
 
 const FeedCardItem = React.memo(function FeedCardItem({
@@ -178,17 +214,17 @@ const FeedCardItem = React.memo(function FeedCardItem({
 
   return (
     <div className="flex flex-col h-full group/card relative">
-      <div className="mb-2 flex items-center justify-between px-1">
+      <div className="mb-2.5 flex items-center justify-between px-1">
         <div className="flex items-center gap-1.5 flex-wrap">
           {isGlobalSearch && (
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.color} shadow-sm`}>
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-[0.12em] border ${meta.color}`}>
               <span>{meta.icon}</span>
               <span>{meta.name}</span>
             </span>
           )}
           {item.isProtected && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#A3F069]/35 text-[#0E1F18] border border-[#0B6B4A]/30 shadow-sm">
-              <Lock className="w-2.5 h-2.5" /> Premium
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-[0.14em] bg-[var(--ed-tray)] text-[var(--ed-signal)] border border-[var(--ed-line-strong)]">
+              <Lock className="w-2.5 h-2.5" strokeWidth={1.6} /> Premium
             </span>
           )}
         </div>
@@ -203,11 +239,11 @@ const FeedCardItem = React.memo(function FeedCardItem({
             title={completed ? "Marked as Completed" : "Mark as Completed"}
             className={`p-1.5 rounded-full border transition-all cursor-pointer ${
               completed
-                ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] shadow-sm"
-                : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0B6B4A] hover:bg-[#E4ECE5] border-[#C9D6CC]"
+                ? "bg-[var(--ed-accent)] text-[var(--ed-accent-ink)] border-[var(--ed-accent)]"
+                : "bg-transparent text-[var(--ed-muted)] hover:text-[var(--ed-ink)] hover:bg-[var(--ed-tray)] border-[var(--ed-line)]"
             }`}
           >
-            <CheckCircle2 className="w-3.5 h-3.5" />
+            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.6} />
           </button>
 
           <button
@@ -219,15 +255,15 @@ const FeedCardItem = React.memo(function FeedCardItem({
             title={bookmarked ? "Remove Bookmark" : "Save Bookmark"}
             className={`p-1.5 rounded-full border transition-all cursor-pointer ${
               bookmarked
-                ? "bg-[#A3F069] text-[#0E1F18] border-[#0B6B4A]/35 shadow-sm"
-                : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0B6B4A] hover:bg-[#E4ECE5] border-[#C9D6CC]"
+                ? "bg-[var(--ed-accent)] text-[var(--ed-accent-ink)] border-[var(--ed-accent)]"
+                : "bg-transparent text-[var(--ed-muted)] hover:text-[var(--ed-ink)] hover:bg-[var(--ed-tray)] border-[var(--ed-line)]"
             }`}
           >
-            <Bookmark className={`w-3.5 h-3.5 ${bookmarked ? "fill-current" : ""}`} />
+            <Bookmark className={`w-3.5 h-3.5 ${bookmarked ? "fill-current" : ""}`} strokeWidth={1.6} />
           </button>
 
           {item.date && (
-            <span className="text-[11px] text-[#46594F] font-mono ml-1 hidden sm:inline">
+            <span className="text-[10px] text-[var(--ed-muted)] font-mono ml-1 hidden sm:inline tabular-nums">
               {item.date}
             </span>
           )}
@@ -244,6 +280,24 @@ function MainApp() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, profile, openEmailModal } = useAuth();
+  const [feedTheme, setFeedTheme] = useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "dark";
+    const saved = localStorage.getItem("landing_theme");
+    if (saved === "light" || saved === "dark") return saved;
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  });
+  const isFeedLight = feedTheme === "light";
+  const toggleFeedTheme = useCallback(() => {
+    setFeedTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("landing_theme", next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
   const view = location.pathname.startsWith("/admin") 
     ? "admin" 
     : location.pathname === "/dashboard" 
@@ -252,6 +306,15 @@ function MainApp() {
     ? "feed" 
     : "landing";
   const setView = (v: string) => navigate(v === "landing" ? "/" : v === "admin" ? "/admin" : v === "dashboard" ? "/dashboard" : `/${v}`);
+
+  useEffect(() => {
+    if (view === "feed" && typeof window !== "undefined") {
+      const saved = localStorage.getItem("landing_theme");
+      if ((saved === "light" || saved === "dark") && saved !== feedTheme) {
+        setFeedTheme(saved);
+      }
+    }
+  }, [view]);
 
   const {
     db,
@@ -1345,9 +1408,9 @@ function MainApp() {
   const renderFeed = (tabToRender: ItemType) => {
     if (isInitialLoading) {
       return (
-        <div className="py-32 flex flex-col items-center justify-center text-[#46594F]">
-          <Loader2 className="w-8 h-8 animate-spin mb-4 text-[#0B6B4A]" />
-          <p className="font-medium tracking-wide">Syncing your hub...</p>
+        <div className="py-32 flex flex-col items-center justify-center" style={{ color: "var(--ed-muted)" }}>
+          <Loader2 className="w-6 h-6 animate-spin mb-4" style={{ color: "var(--ed-signal)" }} />
+          <p className="font-mono text-xs uppercase tracking-[0.18em]">Syncing archive...</p>
         </div>
       );
     }
@@ -1424,18 +1487,19 @@ function MainApp() {
 
       if (totalMatches === 0) {
         return (
-          <div className="text-center py-28 text-[#0E1F18] border border-[#C9D6CC] border-dashed rounded-2xl bg-[#FFFFFF] flex flex-col items-center">
-            <Search className="w-16 h-16 mx-auto mb-6 text-[#0B6B4A]/40" />
-            <h3 className="text-xl font-bold mb-2">No matching items found</h3>
-            <p className="text-sm text-[#46594F] mb-6 max-w-md">
-              We searched across all 13 sections for "<span className="text-[#0E1F18] font-semibold">{searchQuery}</span>" but found no matches.
+          <div className="text-center py-28 border border-dashed rounded-[1.75rem] flex flex-col items-center px-6" style={{ borderColor: "var(--ed-line-strong)", backgroundColor: "var(--ed-surface)", color: "var(--ed-ink)" }}>
+            <Search className="w-10 h-10 mx-auto mb-5 opacity-40" strokeWidth={1.35} />
+            <h3 className="text-xl font-semibold tracking-[-0.02em] mb-2">No matching items found</h3>
+            <p className="text-sm mb-6 max-w-md" style={{ color: "var(--ed-muted)" }}>
+              We searched across all 13 sections for "<span className="font-semibold" style={{ color: "var(--ed-ink)" }}>{searchQuery}</span>" but found no matches.
             </p>
             <button 
               onClick={() => {
                 setSearchQuery("");
                 setSearchSectionFilter("all");
               }}
-              className="px-6 py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold transition-all rounded-full text-sm shadow-sm cursor-pointer"
+              className="px-6 py-2.5 font-semibold transition-opacity hover:opacity-90 rounded-full text-xs uppercase tracking-[0.12em] font-mono cursor-pointer"
+              style={{ backgroundColor: "var(--ed-accent)", color: "var(--ed-accent-ink)" }}
             >
               Clear Search
             </button>
@@ -1447,18 +1511,19 @@ function MainApp() {
         <div className="space-y-6 animate-fade-in">
           {/* Section filter pills for global search */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-            <span className="text-xs font-semibold text-[#46594F] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#0B6B4A]" /> Filter by Section:
+            <span className="text-[11px] font-mono uppercase tracking-[0.16em] shrink-0 mr-1" style={{ color: "var(--ed-muted)" }}>
+              Section
             </span>
             <button
               onClick={() => setSearchSectionFilter("all")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
-                searchSectionFilter === "all"
-                  ? "bg-[#0E1F18] text-[#FFFFFF] border-[#0E1F18] shadow-sm"
-                  : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"
-              }`}
+              className="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer"
+              style={{
+                backgroundColor: searchSectionFilter === "all" ? "var(--ed-accent)" : "transparent",
+                color: searchSectionFilter === "all" ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                borderColor: searchSectionFilter === "all" ? "var(--ed-accent)" : "var(--ed-line)",
+              }}
             >
-              All Sections ({totalMatches})
+              All ({totalMatches})
             </button>
             {ALL_SECTIONS.map((sec) => {
               const count = countsBySection[sec] || 0;
@@ -1469,22 +1534,23 @@ function MainApp() {
                 <button
                   key={sec}
                   onClick={() => setSearchSectionFilter(isSelected ? "all" : sec)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 border cursor-pointer ${
-                    isSelected
-                      ? "bg-[#A3F069] text-[#0E1F18] border-[#0B6B4A]/40 font-semibold shadow-sm"
-                      : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"
-                  }`}
+                  className="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 border cursor-pointer"
+                  style={{
+                    backgroundColor: isSelected ? "var(--ed-accent)" : "transparent",
+                    color: isSelected ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                    borderColor: isSelected ? "var(--ed-accent)" : "var(--ed-line)",
+                  }}
                 >
                   <span>{meta.icon}</span>
                   <span>{meta.name}</span>
-                  <span className="opacity-75 text-[10px] font-mono">({count})</span>
+                  <span className="opacity-70 text-[10px] font-mono tabular-nums">{count}</span>
                 </button>
               );
             })}
           </div>
 
           {/* Results Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 animate-fade-in-up">
             {displayItems.map((item: any) => (
               <FeedCardItem
                 key={`${item.type || tabToRender}-${item.id}`}
@@ -1590,10 +1656,10 @@ function MainApp() {
 
     if (!items.length) {
       return (
-        <div className="text-center py-32 text-[#0E1F18] border border-[#C9D6CC] border-dashed rounded-2xl bg-[#FFFFFF] flex flex-col items-center">
-          <LayoutGrid className="w-16 h-16 mx-auto mb-6 text-[#46594F] opacity-50" />
-          <h3 className="text-xl font-bold mb-2">No content found</h3>
-          <p className="text-sm text-[#46594F] mb-6">Try adjusting your filters or search query.</p>
+        <div className="text-center py-28 border border-dashed rounded-[1.75rem] flex flex-col items-center px-6" style={{ borderColor: "var(--ed-line-strong)", backgroundColor: "var(--ed-surface)", color: "var(--ed-ink)" }}>
+          <LayoutGrid className="w-10 h-10 mx-auto mb-5 opacity-40" strokeWidth={1.35} />
+          <h3 className="text-xl font-semibold tracking-[-0.02em] mb-2">No items in this view</h3>
+          <p className="text-sm mb-6" style={{ color: "var(--ed-muted)" }}>Try adjusting your filters or search query.</p>
           {(q || showStarredOnly || selectedLPTag || selectedLabTag || selectedWebTag || selectedIGTag || searchDate) && (
             <button 
               onClick={() => {
@@ -1605,7 +1671,8 @@ function MainApp() {
                 setSelectedIGTag("");
                 setSearchDate("");
               }}
-              className="px-6 py-2 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] transition-colors rounded-full text-sm font-bold border border-[#0B6B4A]/20 cursor-pointer"
+              className="px-6 py-2.5 font-mono text-xs uppercase tracking-[0.12em] font-semibold transition-opacity hover:opacity-90 rounded-full cursor-pointer"
+              style={{ backgroundColor: "var(--ed-accent)", color: "var(--ed-accent-ink)" }}
             >
               Clear filters
             </button>
@@ -1616,7 +1683,7 @@ function MainApp() {
 
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 animate-fade-in-up">
           {items.map((item: any) => (
             <FeedCardItem
               key={item.id}
@@ -2398,605 +2465,898 @@ function MainApp() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F6F1] text-[#0E1F18] font-sans relative z-0 flex">
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-         <div className="absolute inset-0 bg-[linear-gradient(rgba(11,107,74,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(11,107,74,0.04)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,#000_25%,transparent_100%)]" />
-      </div>
+    <div
+      data-theme={feedTheme}
+      className="ed-root min-h-screen font-sans relative z-0 flex transition-colors duration-500"
+      style={{ backgroundColor: "var(--ed-bg)", color: "var(--ed-ink)" }}
+    >
+      {/* Tactile fixed film grain (exact match to Home) */}
+      <div className="ed-grain" aria-hidden="true" />
 
-      {/* Sidebar */}
-      <div className="w-64 border-r border-[#C9D6CC] bg-[#FFFFFF] hidden md:flex flex-col relative z-10 sticky top-0 h-screen">
-          <div className="p-6 border-b border-[#C9D6CC] flex items-center justify-between">
-              <button onClick={() => setView("landing")} className="font-display font-bold text-xl text-[#0E1F18] flex items-center gap-2 hover:opacity-80 transition-opacity tracking-tight cursor-pointer">
-                  DevOps <span className="text-[#0B6B4A]">Store</span>
+      {/* Quiet Editorial Sidebar */}
+      <aside className="ed-feed-sidebar w-[264px] hidden md:flex flex-col relative z-20 sticky top-0 h-[100dvh] shrink-0">
+        <div
+          className="px-6 py-6 border-b flex items-center justify-between"
+          style={{ borderColor: "var(--ed-line)" }}
+        >
+          <button
+            type="button"
+            onClick={() => setView("landing")}
+            className="flex items-center gap-2.5 text-left hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 rounded-lg"
+            style={{ outlineColor: "var(--ed-signal)" }}
+          >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: "var(--ed-signal)" }}
+            />
+            <span className="text-[15px] font-semibold tracking-[-0.025em]" style={{ color: "var(--ed-ink)" }}>
+              DevOps Store
+            </span>
+          </button>
+
+          <span
+            className="font-mono text-[10px] uppercase tracking-[0.16em]"
+            style={{ color: "var(--ed-muted)" }}
+          >
+            Archive
+          </span>
+        </div>
+
+        <nav
+          aria-label="Feed collections"
+          className="flex-1 overflow-y-auto px-3.5 py-5 space-y-6 custom-scrollbar"
+        >
+          {FEED_NAV_GROUPS.map((group) => (
+            <div key={group.label} className="space-y-1">
+              <div
+                className="px-3 pb-1.5 font-mono text-[10px] uppercase tracking-[0.2em]"
+                style={{ color: "var(--ed-muted)" }}
+              >
+                {group.label}
+              </div>
+
+              {group.tabs.map(({ id: t, name }) => {
+                const isActive = currentTab === t && !searchQuery.trim();
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => {
+                      setCurrentTab(t);
+                      if (searchQuery) {
+                        setSearchQuery("");
+                        setSearchSectionFilter("all");
+                      }
+                    }}
+                    className="group relative w-full flex items-center justify-between px-3 py-2 rounded-full text-[13px] font-medium transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+                    style={{
+                      backgroundColor: isActive ? "var(--ed-accent)" : "transparent",
+                      color: isActive ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                      outlineColor: "var(--ed-signal)",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.backgroundColor = "var(--ed-tray)";
+                        e.currentTarget.style.color = "var(--ed-ink)";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.backgroundColor = "transparent";
+                        e.currentTarget.style.color = "var(--ed-muted)";
+                      }
+                    }}
+                  >
+                    <span className="flex items-center gap-2.5 truncate">
+                      {t === "yt" && <PlayCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "ypl" && <ListVideo className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "ys" && <Film className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "lp" && <Linkedin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "tw" && <Twitter className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "ig" && <Instagram className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "igp" && <Instagram className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "th" && <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center font-mono font-semibold text-xs leading-none">@</span>}
+                      {t === "blog" && <FileText className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "email" && <Mail className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "git" && <Github className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "web" && <Globe2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      {t === "lab" && <Terminal className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />}
+                      <span className="truncate">{name}</span>
+                    </span>
+
+                    <span
+                      className="font-mono text-[10px] tabular-nums opacity-70 pl-2"
+                    >
+                      {db[t]?.length || 0}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {/* Sidebar Footer: Home link + Theme Toggle */}
+        <div
+          className="px-4 py-4 border-t flex items-center justify-between gap-2"
+          style={{ borderColor: "var(--ed-line)" }}
+        >
+          <button
+            type="button"
+            onClick={() => setView("landing")}
+            className="inline-flex items-center gap-1.5 text-xs font-medium opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+            style={{ color: "var(--ed-ink)" }}
+          >
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.6} />
+            <span>Home</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleFeedTheme}
+            aria-label={isFeedLight ? "Switch to obsidian dark mode" : "Switch to alabaster light mode"}
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer"
+            style={{
+              borderColor: "var(--ed-line)",
+              backgroundColor: "var(--ed-tray)",
+              color: "var(--ed-ink)",
+            }}
+          >
+            {isFeedLight ? <Moon className="w-3.5 h-3.5" strokeWidth={1.5} /> : <Sun className="w-3.5 h-3.5" strokeWidth={1.5} />}
+            <span>{isFeedLight ? "Dark" : "Light"}</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Scroll Column */}
+      <div className="flex-1 min-w-0 relative z-10 max-h-[100dvh] overflow-y-auto custom-scrollbar">
+        {/* Frosted Sticky Header */}
+        <header className="ed-feed-topbar sticky top-0 z-20 px-4 sm:px-8 py-3.5 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3 w-full">
+            {/* Mobile brand + reels button */}
+            <div className="flex items-center gap-2 md:hidden shrink-0">
+              <button
+                type="button"
+                onClick={() => setView("landing")}
+                aria-label="Back to home"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer"
+                style={{ borderColor: "var(--ed-line)", backgroundColor: "var(--ed-tray)", color: "var(--ed-ink)" }}
+              >
+                <ArrowLeft className="w-4 h-4" strokeWidth={1.6} />
               </button>
-          </div>
-          
-          <div className="flex-1 overflow-y-auto p-4 space-y-1 custom-scrollbar">
-              <div className="text-xs font-semibold text-[#46594F] uppercase tracking-wider mb-2 mt-4 px-2">Collections</div>
-              {(["yt", "ypl", "ys", "lp", "tw", "ig", "igp", "th", "blog", "email", "git", "web", "lab"] as ItemType[]).map((t) => (
-                  <button
-                      key={t}
-                      className={`relative w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 overflow-hidden cursor-pointer ${
-                        currentTab === t
-                          ? "bg-[#0E1F18] text-[#FFFFFF] shadow-sm"
-                          : "text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border border-transparent"
-                      }`}
-                      onClick={() => setCurrentTab(t as ItemType)}
-                  >
-                      <div className="relative flex items-center gap-3 z-10">
-                        {t === "yt" && <PlayCircle className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "ypl" && <PlayCircle className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "ys" && <PlayCircle className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "lp" && <Linkedin className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "tw" && <Twitter className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "ig" && <Instagram className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "igp" && <Instagram className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "th" && <span className={`w-4 h-4 flex items-center justify-center font-bold text-lg leading-none ${currentTab === t ? "text-[#A3F069]" : "text-[#0E1F18]"}`}>@</span>}
-                        {t === "blog" && <FileText className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "email" && <Mail className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "git" && <Github className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0E1F18]"}`} />}
-                        {t === "web" && <Globe2 className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} />}
-                        {t === "lab" && <svg className={`w-4 h-4 ${currentTab === t ? "text-[#A3F069]" : "text-[#0B6B4A]"}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>}
-                        
-                        {t === "yt" ? "YouTube" : t === "ypl" ? "Playlists" : t === "ys" ? "Shorts" : t === "lp" ? "LinkedIn Posts" : t === "tw" ? "Twitter/X" : t === "ig" ? "Instagram Reels" : t === "igp" ? "Instagram Posts" : t === "th" ? "Threads" : t === "blog" ? "Blogs" : t === "email" ? "Emails" : t === "git" ? "GitHub" : t === "web" ? "Websites" : t === "lab" ? "Labs" : ""}
-                      </div>
-                      
-                      <div className={`relative px-2 py-0.5 rounded-full text-[10px] font-semibold z-10 ${currentTab === t ? "bg-[#A3F069] text-[#0E1F18]" : "bg-[#E4ECE5] text-[#46594F]"}`}>
-                          {db[t].length}
-                      </div>
-                  </button>
-              ))}
-          </div>
-      </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setReelsFeedInitialId(null);
+                  setIsReelsFeedOpen(true);
+                }}
+                className="px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
+                style={{ backgroundColor: "var(--ed-accent)", color: "var(--ed-accent-ink)" }}
+                title="Watch Reels feed"
+              >
+                <Film className="w-3.5 h-3.5" strokeWidth={1.6} />
+                <span>Reels</span>
+              </button>
+            </div>
 
-      <div className="flex-1 relative z-10 max-h-screen overflow-y-auto">
-        {/* Header */}
-        <header className="sticky top-0 z-20 backdrop-blur-md bg-[#FFFFFF]/90 border-b border-[#C9D6CC] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center justify-between w-full md:w-auto gap-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setView("landing")}
-                    className="md:hidden text-[#46594F] hover:text-[#0E1F18] transition-colors"
-                  >
-                    <ArrowLeft className="w-5 h-5" />
-                  </button>
+            {/* Desktop global search + controls */}
+            <div className="hidden md:flex flex-1 max-w-xl items-center gap-2.5">
+              <div className="relative flex-1 group">
+                <Search
+                  className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50"
+                  style={{ color: "var(--ed-ink)" }}
+                  strokeWidth={1.6}
+                />
+                <input
+                  className="w-full rounded-full border pl-10 pr-9 py-2 text-sm outline-none transition-colors"
+                  style={{
+                    backgroundColor: "var(--ed-tray)",
+                    borderColor: "var(--ed-line)",
+                    color: "var(--ed-ink)",
+                  }}
+                  placeholder="Search across all 13 sections..."
+                  aria-label="Search all sections globally"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchSectionFilter("all");
+                  }}
+                />
+                {searchQuery && (
                   <button
                     type="button"
                     onClick={() => {
-                      setReelsFeedInitialId(null);
-                      setIsReelsFeedOpen(true);
+                      setSearchQuery("");
+                      setSearchSectionFilter("all");
                     }}
-                    className="md:hidden px-3 py-1.5 rounded-full bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
-                    title="Watch Insta scrolling video feed"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 p-1 cursor-pointer"
+                    style={{ color: "var(--ed-ink)" }}
+                    aria-label="Clear global search"
                   >
-                    <Film className="w-3.5 h-3.5" />
-                    <span>Watch Reels</span>
+                    <X className="w-3.5 h-3.5" />
                   </button>
-                </div>
-                <div className="md:hidden">
-                  <EmailBadge isLight={true} />
-                </div>
+                )}
+              </div>
+
+              <div className="relative shrink-0">
+                <input
+                  type="date"
+                  aria-label="Filter by date added"
+                  className="rounded-full border px-3.5 py-2 text-xs font-mono outline-none transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: "var(--ed-tray)",
+                    borderColor: "var(--ed-line)",
+                    color: "var(--ed-ink)",
+                  }}
+                  value={searchDate}
+                  onChange={(e) => setSearchDate(e.target.value)}
+                  title="Filter by date added"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowStarredOnly(!showStarredOnly)}
+                className="w-9 h-9 flex shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer"
+                style={{
+                  backgroundColor: showStarredOnly ? "var(--ed-accent)" : "var(--ed-tray)",
+                  borderColor: showStarredOnly ? "var(--ed-accent)" : "var(--ed-line)",
+                  color: showStarredOnly ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                }}
+                title="Show Starred Only"
+                aria-label="Show starred items only"
+                aria-pressed={showStarredOnly}
+              >
+                <Star className="w-3.5 h-3.5" fill={showStarredOnly ? "currentColor" : "none"} strokeWidth={1.6} />
+              </button>
             </div>
 
-            {/* Mobile Tabs */}
-             <div className="md:hidden flex overflow-x-auto gap-2 pb-1 no-scrollbar w-full border-b border-[#C9D6CC]">
-                {(["yt", "ypl", "ys", "lp", "tw", "ig", "igp", "th", "blog", "email", "git", "web", "lab"] as ItemType[]).map((t) => (
-                  <button
-                    key={t}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap border ${currentTab === t ? "bg-[#0E1F18] text-[#A3F069] border-[#0E1F18]" : "bg-[#F3F6F1] text-[#46594F] border-[#C9D6CC]"}`}
-                    onClick={() => setCurrentTab(t as ItemType)}
-                  >
-                    {t === "yt" ? "YouTube" : t === "ypl" ? "Playlists" : t === "ys" ? "Shorts" : t === "lp" ? "LinkedIn Post" : t === "tw" ? "Twitter/X" : t === "ig" ? "Instagram Reels" : t === "igp" ? "Instagram Posts" : t === "th" ? "Threads" : t === "blog" ? "Blogs" : t === "email" ? "Emails" : t === "git" ? "GitHub" : t === "web" ? "Websites" : t === "lab" ? "Labs" : ""}
-                  </button>
-                ))}
-             </div>
+            {/* Right controls */}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleFeedTheme}
+                aria-label={isFeedLight ? "Switch to obsidian dark mode" : "Switch to alabaster light mode"}
+                className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer"
+                style={{
+                  borderColor: "var(--ed-line)",
+                  backgroundColor: "var(--ed-tray)",
+                  color: "var(--ed-ink)",
+                }}
+              >
+                {isFeedLight ? <Moon className="w-4 h-4" strokeWidth={1.5} /> : <Sun className="w-4 h-4" strokeWidth={1.5} />}
+              </button>
 
-            <div className="flex-1 w-full sm:max-w-xl flex items-center gap-3 mt-2 sm:mt-0">
-                <div className="relative flex-1 group">
-                    <Search className="w-4 h-4 text-[#46594F] absolute left-4 top-1/2 -translate-y-1/2 group-focus-within:text-[#0B6B4A] transition-colors" />
-                    <input
-                        className="w-full bg-[#F3F6F1] border border-[#C9D6CC] rounded-full pl-10 pr-10 py-2 text-sm text-[#0E1F18] placeholder-[#46594F]/70 focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all"
-                        placeholder="Search across all 13 sections (YouTube, GitHub, Labs...)"
-                        aria-label="Search all sections globally"
-                        value={searchQuery}
-                        onChange={(e) => {
-                          setSearchQuery(e.target.value);
-                          setSearchSectionFilter("all");
-                        }}
-                    />
-                    {searchQuery && (
-                      <button
-                        onClick={() => {
-                          setSearchQuery("");
-                          setSearchSectionFilter("all");
-                        }}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#46594F] hover:text-[#0E1F18] transition-colors p-1"
-                        title="Clear global search"
-                        aria-label="Clear global search"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                </div>
-                
-                <div className="relative shrink-0 flex items-center">
-                    <input
-                        type="date"
-                        aria-label="Filter by date added"
-                        className="bg-[#F3F6F1] border border-[#C9D6CC] rounded-full px-3 py-2 pl-9 text-sm text-[#0E1F18] focus:outline-none focus:border-[#0B6B4A] focus:bg-[#FFFFFF] transition-all [&::-webkit-calendar-picker-indicator]:opacity-60 hover:[&::-webkit-calendar-picker-indicator]:opacity-100 cursor-pointer"
-                        value={searchDate}
-                        onChange={(e) => setSearchDate(e.target.value)}
-                        title="Filter by date added"
-                    />
-                    <div className="absolute left-3 pointer-events-none text-[#46594F]">
-                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                    </div>
-                </div>
+              <EmailBadge isLight={isFeedLight} />
+            </div>
+          </div>
 
+          {/* Mobile Search + Star Row */}
+          <div className="flex md:hidden items-center gap-2">
+            <div className="relative flex-1">
+              <Search
+                className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-50"
+                style={{ color: "var(--ed-ink)" }}
+                strokeWidth={1.6}
+              />
+              <input
+                className="w-full rounded-full border pl-9 pr-8 py-2 text-xs outline-none"
+                style={{
+                  backgroundColor: "var(--ed-tray)",
+                  borderColor: "var(--ed-line)",
+                  color: "var(--ed-ink)",
+                }}
+                placeholder="Search all sections..."
+                aria-label="Search all sections globally"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchSectionFilter("all");
+                }}
+              />
+              {searchQuery && (
                 <button
-                    onClick={() => setShowStarredOnly(!showStarredOnly)}
-                    className={`w-9 h-9 flex shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${showStarredOnly ? "bg-[#A3F069] border-[#0B6B4A]/40 text-[#0E1F18] shadow-sm" : "bg-[#F3F6F1] border-[#C9D6CC] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5]"}`}
-                    title="Show Starred Only"
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSearchSectionFilter("all");
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-60 p-1"
+                  style={{ color: "var(--ed-ink)" }}
+                  aria-label="Clear search"
                 >
-                    <Star className="w-4 h-4" fill={showStarredOnly ? "currentColor" : "none"} />
+                  <X className="w-3 h-3" />
                 </button>
-
-                <div className="hidden sm:block w-px h-5 bg-[#C9D6CC] shrink-0"></div>
-
-                <div className="hidden md:flex items-center shrink-0">
-                  <EmailBadge isLight={true} />
-                </div>
+              )}
             </div>
+            <button
+              type="button"
+              onClick={() => setShowStarredOnly(!showStarredOnly)}
+              className="w-8 h-8 flex shrink-0 items-center justify-center rounded-full border cursor-pointer"
+              style={{
+                backgroundColor: showStarredOnly ? "var(--ed-accent)" : "var(--ed-tray)",
+                borderColor: showStarredOnly ? "var(--ed-accent)" : "var(--ed-line)",
+                color: showStarredOnly ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+              }}
+              aria-label="Show starred items only"
+              aria-pressed={showStarredOnly}
+            >
+              <Star className="w-3.5 h-3.5" fill={showStarredOnly ? "currentColor" : "none"} strokeWidth={1.6} />
+            </button>
+          </div>
 
-
+          {/* Mobile Tabs */}
+          <div className="md:hidden flex overflow-x-auto gap-1.5 pb-0.5 no-scrollbar w-full">
+            {(["yt", "ypl", "ys", "git", "lab", "web", "blog", "lp", "tw", "th", "ig", "igp", "email"] as ItemType[]).map((t) => {
+              const active = currentTab === t && !searchQuery.trim();
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setCurrentTab(t as ItemType);
+                    if (searchQuery) {
+                      setSearchQuery("");
+                      setSearchSectionFilter("all");
+                    }
+                  }}
+                  className="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap border cursor-pointer"
+                  style={{
+                    backgroundColor: active ? "var(--ed-accent)" : "transparent",
+                    color: active ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                    borderColor: active ? "var(--ed-accent)" : "var(--ed-line)",
+                  }}
+                >
+                  {t === "yt" ? "YouTube" : t === "ypl" ? "Playlists" : t === "ys" ? "Shorts" : t === "lp" ? "LinkedIn" : t === "tw" ? "X / Twitter" : t === "ig" ? "Reels" : t === "igp" ? "IG Posts" : t === "th" ? "Threads" : t === "blog" ? "Blogs" : t === "email" ? "Emails" : t === "git" ? "GitHub" : t === "web" ? "Websites" : "Labs"}
+                </button>
+              );
+            })}
+          </div>
         </header>
 
         {/* Main Content */}
-        <main className="p-6 md:p-8 lg:p-10 max-w-7xl mx-auto min-h-screen">
-             <div className="mb-8 flex flex-col gap-6">
-                 <div>
-                     <h2 className="text-3xl font-display font-bold text-[#0E1F18] mb-2 flex items-center gap-3">
-                        {searchQuery.trim() ? (
-                          <>
-                            <Sparkles className="w-8 h-8 text-[#0B6B4A] shrink-0" />
-                            <span>Global Search Results</span>
-                          </>
-                        ) : (
-                          currentTab === "yt" ? "YouTube Videos" : currentTab === "ys" ? "YouTube Shorts" : currentTab === "ypl" ? "YouTube Playlists" : currentTab === "lp" ? "LinkedIn Posts" : currentTab === "tw" ? "Twitter/X Posts" : currentTab === "blog" ? "Articles & Blogs" : currentTab === "email" ? "Job Contacts" : currentTab === "git" ? "GitHub Repositories" : currentTab === "ig" ? "Instagram Reels" : currentTab === "igp" ? "Instagram Posts" : currentTab === "lab" ? "Hands-on Labs" : currentTab === "web" ? "Developer Resources" : currentTab === "th" ? "Threads Posts" : ""
-                        )}
-                     </h2>
-                     <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-[#46594F]">
-                        {searchQuery.trim() ? (
-                          <p>
-                            Searching across all 13 sections of DevOps Store for "<span className="text-[#0E1F18] font-semibold">{searchQuery}</span>".
-                          </p>
-                        ) : (
-                          <>
-                            <p>Your curated collection of {currentTab === "lp" || currentTab === "tw" ? "posts" : currentTab === "git" ? "repositories" : "items"}.</p>
-                            
-                            <div className="hidden sm:block w-1.5 h-1.5 rounded-full bg-[#C9D6CC]"></div>
-                            
-                            <div className="flex items-center gap-4 text-sm font-medium">
-                                <span className="flex items-center gap-1.5"><LayoutGrid className="w-4 h-4 text-[#0B6B4A]" /> {db[currentTab]?.length || 0} Total</span>
-                                <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-[#0B6B4A]" /> {db[currentTab]?.filter((i: any) => i.starred)?.length || 0} Starred</span>
-                            </div>
-                          </>
-                        )}
-                     </div>
-                 </div>
-
-                 {(searchQuery || searchDate || showStarredOnly || selectedLPTag || selectedLabTag || selectedWebTag || selectedIGTag) && (
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 animate-fade-in bg-[#E4ECE5] border border-[#C9D6CC] rounded-2xl p-4">
-                        <span className="text-xs font-semibold text-[#46594F] uppercase tracking-wider shrink-0">Active Filters:</span>
-                        <div className="flex flex-wrap items-center gap-2">
-                            {searchQuery && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0E1F18] text-xs font-medium shadow-sm">
-                                    <Sparkles className="w-3 h-3 text-[#0B6B4A]" />
-                                    Global Search: "{searchQuery}"
-                                    <button 
-                                      onClick={() => {
-                                        setSearchQuery("");
-                                        setSearchSectionFilter("all");
-                                      }} 
-                                      className="text-[#46594F] hover:text-[#0E1F18] ml-1 transition-colors cursor-pointer"
-                                      aria-label="Clear search"
-                                    >
-                                      <X className="w-3 h-3" />
-                                    </button>
-                                </span>
-                            )}
-                            {selectedIGTag && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
-                                    Tag: #{selectedIGTag}
-                                    <button onClick={() => setSelectedIGTag("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
-                                </span>
-                            )}
-                            {selectedLPTag && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
-                                    Topic: {selectedLPTag}
-                                    <button onClick={() => setSelectedLPTag("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
-                                </span>
-                            )}
-                            {selectedLabTag && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
-                                    Lab: {selectedLabTag}
-                                    <button onClick={() => setSelectedLabTag("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
-                                </span>
-                            )}
-                            {selectedWebTag && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
-                                    Category: {selectedWebTag}
-                                    <button onClick={() => setSelectedWebTag("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
-                                </span>
-                            )}
-                            {searchDate && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C9D6CC] text-[#0B6B4A] text-xs font-semibold">
-                                    Date: {searchDate}
-                                    <button onClick={() => setSearchDate("")} className="hover:text-[#0E1F18] ml-1 transition-colors"><X className="w-3 h-3" /></button>
-                                </span>
-                            )}
-                            {showStarredOnly && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#A3F069] border border-[#0B6B4A]/30 text-[#0E1F18] text-xs font-bold">
-                                    Starred Only
-                                    <button onClick={() => setShowStarredOnly(false)} className="hover:text-[#0B6B4A] ml-1 transition-colors"><X className="w-3 h-3" /></button>
-                                </span>
-                            )}
-                            
-                            <button 
-                                onClick={() => {
-                                  setSearchQuery("");
-                                  setSearchDate("");
-                                  setShowStarredOnly(false);
-                                  setSelectedLPTag("");
-                                  setSelectedLabTag("");
-                                  setSelectedWebTag("");
-                                  setSelectedIGTag("");
-                                }}
-                                className="text-xs text-[#0B6B4A] hover:text-[#0E1F18] transition-colors ml-2 font-semibold cursor-pointer"
-                            >
-                                Clear All
-                            </button>
-                        </div>
-                    </div>
-                 )}
-                 
-                 {!searchQuery && currentTab === "lp" && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-                      <div className="flex items-center gap-2 font-medium text-sm">
-                        <span className="text-[#0B6B4A] font-semibold shrink-0 mr-2 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> Trending</span>
-                        {["AWS", "Azure", "DevOps", "Terraform", "Linux", "Interview", "Career", "AI", "Networking"].map(tag => (
-                            <button
-                                key={tag}
-                                onClick={() => setSelectedLPTag(selectedLPTag === tag ? "" : tag)}
-                                className={`px-4 py-1.5 rounded-full whitespace-nowrap transition-all border cursor-pointer ${selectedLPTag === tag ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] font-semibold" : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
-                            >
-                                {tag}
-                            </button>
-                        ))}
-                      </div>
-                    </div>
-                 )}
-
-                  {!searchQuery && currentTab === "lab" && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-                      <div className="flex items-center gap-2 font-medium text-sm">
-                        <span className="text-[#0B6B4A] font-semibold shrink-0 mr-2 flex items-center gap-1.5"><Terminal className="w-4 h-4" /> Lab Filters</span>
-                        {["All", "KodeKloud", "Hands-on", "AWS", "Kubernetes", "DevSecOps", "Docker", "Terraform", "Linux", "CI/CD"].map(tag => {
-                          const isSelected = (tag === "All" && !selectedLabTag) || selectedLabTag === tag;
-                          return (
-                            <button
-                              key={tag}
-                              onClick={() => setSelectedLabTag(tag === "All" || selectedLabTag === tag ? "" : tag)}
-                              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all border cursor-pointer ${isSelected ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] font-semibold shadow-sm" : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
-                            >
-                              {tag}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+        <main className="px-4 sm:px-8 lg:px-10 py-8 sm:py-10 max-w-[1360px] mx-auto min-h-screen">
+          <div
+            className="mb-8 pb-7 border-b flex flex-col gap-5"
+            style={{ borderColor: "var(--ed-line)" }}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p
+                  className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] mb-2"
+                  style={{ color: "var(--ed-muted)" }}
+                >
+                  {searchQuery.trim() ? "Global Search" : "Curated Collection"}
+                </p>
+                <h2
+                  className="text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.06]"
+                  style={{ color: "var(--ed-ink)" }}
+                >
+                  {searchQuery.trim() ? (
+                    <>
+                      Results for{" "}
+                      <span className="font-serif italic font-normal">"{searchQuery}"</span>
+                    </>
+                  ) : (
+                    currentTab === "yt" ? "YouTube Videos" : currentTab === "ys" ? "YouTube Shorts" : currentTab === "ypl" ? "YouTube Playlists" : currentTab === "lp" ? "LinkedIn Posts" : currentTab === "tw" ? "X / Twitter Posts" : currentTab === "blog" ? "Articles & Blogs" : currentTab === "email" ? "Hiring Directory" : currentTab === "git" ? "GitHub Repositories" : currentTab === "ig" ? "Instagram Reels" : currentTab === "igp" ? "Instagram Posts" : currentTab === "lab" ? "Hands-on Labs" : currentTab === "web" ? "Developer Resources" : currentTab === "th" ? "Threads Posts" : ""
                   )}
+                </h2>
+              </div>
 
-                  {!searchQuery && currentTab === "web" && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-                      <div className="flex items-center gap-2 font-medium text-sm">
-                        <span className="text-[#0B6B4A] font-semibold shrink-0 mr-2 flex items-center gap-1.5"><Globe2 className="w-4 h-4" /> Categories</span>
-                        {["All", "Documentation", "Cheatsheets", "Kubernetes", "Docker", "DevOps", "Cloud", "Security", "Tools"].map(tag => {
-                          const isSelected = (tag === "All" && !selectedWebTag) || selectedWebTag === tag;
-                          return (
-                            <button
-                              key={tag}
-                              onClick={() => setSelectedWebTag(tag === "All" || selectedWebTag === tag ? "" : tag)}
-                              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all border cursor-pointer ${isSelected ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] font-semibold shadow-sm" : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
-                            >
-                              {tag}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+              {!searchQuery.trim() && (
+                <div
+                  className="flex items-center gap-4 font-mono text-xs tabular-nums"
+                  style={{ color: "var(--ed-muted)" }}
+                >
+                  <span>{db[currentTab]?.length || 0} Total</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{db[currentTab]?.filter((i: any) => i.starred)?.length || 0} Starred</span>
+                </div>
+              )}
+            </div>
 
-                  {!searchQuery && (currentTab === "ig" || currentTab === "igp") && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-                      <div className="flex items-center gap-2 font-medium text-sm">
-                        <span className="text-[#0B6B4A] font-semibold shrink-0 mr-2 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> Topics & Tags</span>
-                        {["All", "DevOps", "Docker", "Kubernetes", "AWS", "Linux", "Python", "CI/CD", "Cloud", "Architecture"].map(tag => {
-                          const isSelected = (tag === "All" && !selectedIGTag) || selectedIGTag.toLowerCase() === tag.toLowerCase();
-                          return (
-                            <button
-                              key={tag}
-                              onClick={() => setSelectedIGTag(tag === "All" || selectedIGTag.toLowerCase() === tag.toLowerCase() ? "" : tag)}
-                              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all border cursor-pointer ${isSelected ? "bg-[#0B6B4A] text-[#FFFFFF] border-[#0B6B4A] font-semibold shadow-sm" : "bg-[#FFFFFF] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
-                            >
-                              {tag === "All" ? tag : `#${tag}`}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-             </div>
-             
-             <div className="block">
-                 {renderFeed(currentTab)}
-             </div>
+            {(searchQuery || searchDate || showStarredOnly || selectedLPTag || selectedLabTag || selectedWebTag || selectedIGTag) && (
+              <div
+                className="flex flex-wrap items-center gap-2 rounded-2xl border px-4 py-3"
+                style={{
+                  backgroundColor: "var(--ed-tray)",
+                  borderColor: "var(--ed-line)",
+                }}
+              >
+                <span
+                  className="font-mono text-[10px] uppercase tracking-[0.18em] mr-1"
+                  style={{ color: "var(--ed-muted)" }}
+                >
+                  Active:
+                </span>
+                {searchQuery && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium"
+                    style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                  >
+                    "{searchQuery}"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchSectionFilter("all");
+                      }}
+                      className="opacity-60 hover:opacity-100 ml-0.5 cursor-pointer"
+                      aria-label="Clear search"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                {selectedIGTag && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium"
+                    style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                  >
+                    #{selectedIGTag}
+                    <button type="button" onClick={() => setSelectedIGTag("")} className="opacity-60 hover:opacity-100 cursor-pointer"><X className="w-3 h-3" /></button>
+                  </span>
+                )}
+                {selectedLPTag && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium"
+                    style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                  >
+                    {selectedLPTag}
+                    <button type="button" onClick={() => setSelectedLPTag("")} className="opacity-60 hover:opacity-100 cursor-pointer"><X className="w-3 h-3" /></button>
+                  </span>
+                )}
+                {selectedLabTag && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium"
+                    style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                  >
+                    {selectedLabTag}
+                    <button type="button" onClick={() => setSelectedLabTag("")} className="opacity-60 hover:opacity-100 cursor-pointer"><X className="w-3 h-3" /></button>
+                  </span>
+                )}
+                {selectedWebTag && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium"
+                    style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                  >
+                    {selectedWebTag}
+                    <button type="button" onClick={() => setSelectedWebTag("")} className="opacity-60 hover:opacity-100 cursor-pointer"><X className="w-3 h-3" /></button>
+                  </span>
+                )}
+                {searchDate && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-mono"
+                    style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                  >
+                    {searchDate}
+                    <button type="button" onClick={() => setSearchDate("")} className="opacity-60 hover:opacity-100 cursor-pointer"><X className="w-3 h-3" /></button>
+                  </span>
+                )}
+                {showStarredOnly && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+                    style={{ backgroundColor: "var(--ed-accent)", color: "var(--ed-accent-ink)" }}
+                  >
+                    Starred
+                    <button type="button" onClick={() => setShowStarredOnly(false)} className="opacity-80 hover:opacity-100 cursor-pointer"><X className="w-3 h-3" /></button>
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSearchDate("");
+                    setShowStarredOnly(false);
+                    setSelectedLPTag("");
+                    setSelectedLabTag("");
+                    setSelectedWebTag("");
+                    setSelectedIGTag("");
+                  }}
+                  className="text-xs font-semibold ml-auto opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
+                  style={{ color: "var(--ed-ink)" }}
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+
+            {!searchQuery && currentTab === "lp" && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                {["AWS", "Azure", "DevOps", "Terraform", "Linux", "Interview", "Career", "AI", "Networking"].map((tag) => {
+                  const active = selectedLPTag === tag;
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setSelectedLPTag(active ? "" : tag)}
+                      className="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer"
+                      style={{
+                        backgroundColor: active ? "var(--ed-accent)" : "transparent",
+                        color: active ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                        borderColor: active ? "var(--ed-accent)" : "var(--ed-line)",
+                      }}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {!searchQuery && currentTab === "lab" && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                {["All", "KodeKloud", "Hands-on", "AWS", "Kubernetes", "DevSecOps", "Docker", "Terraform", "Linux", "CI/CD"].map((tag) => {
+                  const isSelected = (tag === "All" && !selectedLabTag) || selectedLabTag === tag;
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setSelectedLabTag(tag === "All" || selectedLabTag === tag ? "" : tag)}
+                      className="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer"
+                      style={{
+                        backgroundColor: isSelected ? "var(--ed-accent)" : "transparent",
+                        color: isSelected ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                        borderColor: isSelected ? "var(--ed-accent)" : "var(--ed-line)",
+                      }}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {!searchQuery && currentTab === "web" && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                {["All", "Documentation", "Cheatsheets", "Kubernetes", "Docker", "DevOps", "Cloud", "Security", "Tools"].map((tag) => {
+                  const isSelected = (tag === "All" && !selectedWebTag) || selectedWebTag === tag;
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setSelectedWebTag(tag === "All" || selectedWebTag === tag ? "" : tag)}
+                      className="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer"
+                      style={{
+                        backgroundColor: isSelected ? "var(--ed-accent)" : "transparent",
+                        color: isSelected ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                        borderColor: isSelected ? "var(--ed-accent)" : "var(--ed-line)",
+                      }}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {!searchQuery && (currentTab === "ig" || currentTab === "igp") && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                {["All", "DevOps", "Docker", "Kubernetes", "AWS", "Linux", "Python", "CI/CD", "Cloud", "Architecture"].map((tag) => {
+                  const isSelected = (tag === "All" && !selectedIGTag) || selectedIGTag.toLowerCase() === tag.toLowerCase();
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setSelectedIGTag(tag === "All" || selectedIGTag.toLowerCase() === tag.toLowerCase() ? "" : tag)}
+                      className="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer"
+                      style={{
+                        backgroundColor: isSelected ? "var(--ed-accent)" : "transparent",
+                        color: isSelected ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                        borderColor: isSelected ? "var(--ed-accent)" : "var(--ed-line)",
+                      }}
+                    >
+                      {tag === "All" ? tag : `#${tag}`}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="block">{renderFeed(currentTab)}</div>
         </main>
       </div>
 
-       {renderModals()}
+      {renderModals()}
 
       {/* Admin Quick Add Modal Dialog */}
       {showAdminModal && (
-        <div 
-          className="fixed inset-0 bg-[#0E1F18]/60 backdrop-blur-md z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fade-in"
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-md z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fade-in"
           onClick={() => setShowAdminModal(false)}
         >
-          <div 
+          <div
             role="dialog"
             aria-modal="true"
             aria-label="Save Link / Quick Add"
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl bg-[#FFFFFF] border border-[#C9D6CC] rounded-3xl p-6 sm:p-8 shadow-2xl text-[#0E1F18] max-h-[90vh] flex flex-col my-auto"
+            className="ed-bezel-shell w-full max-w-3xl max-h-[90vh] flex flex-col my-auto shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)]"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between pb-5 border-b border-[#C9D6CC] shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#0B6B4A] flex items-center justify-center shadow-sm">
-                  <Sparkles className="w-5 h-5 text-[#A3F069]" />
-                </div>
+            <div className="ed-bezel-core p-6 sm:p-8 flex flex-col max-h-[calc(90vh-1rem)]">
+              {/* Header */}
+              <div
+                className="flex items-center justify-between pb-5 border-b shrink-0"
+                style={{ borderColor: "var(--ed-line)" }}
+              >
                 <div>
-                  <h2 className="text-xl font-display font-bold text-[#0E1F18] flex items-center gap-2">
+                  <h2 className="text-xl font-semibold tracking-[-0.025em]" style={{ color: "var(--ed-ink)" }}>
                     Save Link / Quick Add
                   </h2>
-                  <p className="text-xs text-[#46594F]">Save links, videos, repos, or contacts directly to your Central Hub</p>
+                  <p className="text-xs mt-1" style={{ color: "var(--ed-muted)" }}>
+                    Add videos, repositories, labs, or contacts directly to your archive
+                  </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAdminModal(false)}
+                  aria-label="Close modal"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer"
+                  style={{ borderColor: "var(--ed-line)", backgroundColor: "var(--ed-tray)", color: "var(--ed-ink)" }}
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                onClick={() => setShowAdminModal(false)}
-                className="text-[#46594F] hover:text-[#0E1F18] transition-colors bg-[#F3F6F1] hover:bg-[#E4ECE5] border border-[#C9D6CC] rounded-full p-2.5"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            {/* Body */}
-            <div className="flex-1 overflow-y-auto py-6 space-y-6 pr-1 custom-scrollbar">
-              {/* Category Pills */}
-              <div>
-                <label className="text-xs font-semibold text-[#46594F] uppercase tracking-wider mb-2.5 block">Select Content Type</label>
-                <div className="flex overflow-x-auto gap-2 pb-2 no-scrollbar">
-                  {(["yt", "ypl", "ys", "lp", "tw", "ig", "igp", "th", "blog", "email", "git", "web", "lab"] as ItemType[]).map((t) => (
+              {/* Body */}
+              <div className="flex-1 overflow-y-auto py-6 space-y-6 pr-1 custom-scrollbar">
+                <div>
+                  <label className="font-mono text-[10px] uppercase tracking-[0.18em] mb-2.5 block" style={{ color: "var(--ed-muted)" }}>
+                    Content Type
+                  </label>
+                  <div className="flex overflow-x-auto gap-1.5 pb-2 no-scrollbar">
+                    {(["yt", "ypl", "ys", "lp", "tw", "ig", "igp", "th", "blog", "email", "git", "web", "lab"] as ItemType[]).map((t) => {
+                      const active = adminTab === t;
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setAdminTab(t as ItemType)}
+                          className="px-3.5 py-2 rounded-full text-xs font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 border cursor-pointer"
+                          style={{
+                            backgroundColor: active ? "var(--ed-accent)" : "transparent",
+                            color: active ? "var(--ed-accent-ink)" : "var(--ed-muted)",
+                            borderColor: active ? "var(--ed-accent)" : "var(--ed-line)",
+                          }}
+                        >
+                          {t === "yt" ? "YouTube" : t === "ypl" ? "Playlists" : t === "ys" ? "Shorts" : t === "lp" ? "LinkedIn" : t === "tw" ? "X / Twitter" : t === "ig" ? "Reels" : t === "igp" ? "IG Posts" : t === "th" ? "Threads" : t === "blog" ? "Blogs" : t === "email" ? "Contacts" : t === "git" ? "GitHub" : t === "web" ? "Websites" : "Labs"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Quick Paste Link Box */}
+                <div
+                  className="rounded-2xl border p-5"
+                  style={{ backgroundColor: "var(--ed-tray)", borderColor: "var(--ed-line)" }}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm font-semibold flex items-center gap-2" style={{ color: "var(--ed-ink)" }}>
+                      <LinkIcon className="w-4 h-4" style={{ color: "var(--ed-signal)" }} />
+                      Paste URL
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em]" style={{ color: "var(--ed-muted)" }}>
+                      Auto-enriches
+                    </span>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      className="flex-1 rounded-xl border px-4 py-3 text-sm outline-none"
+                      style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                      placeholder={`Paste ${adminTab === "yt" ? "YouTube" : adminTab === "ypl" ? "Playlist" : adminTab === "ys" ? "Short" : adminTab === "blog" ? "Blog" : adminTab === "lp" ? "LinkedIn Post" : adminTab === "li" ? "LinkedIn Profile" : adminTab === "tw" ? "X / Twitter" : adminTab === "git" ? "GitHub Repo" : adminTab === "ig" ? "Instagram Reel" : adminTab === "igp" ? "Instagram Post" : adminTab === "th" ? "Threads" : adminTab === "web" ? "Website" : adminTab === "lab" ? "Lab" : "Link"} URL...`}
+                      value={addInput}
+                      onChange={(e) => setAddInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") handleAddLink();
+                      }}
+                    />
                     <button
-                      key={t}
-                      onClick={() => setAdminTab(t as ItemType)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap flex items-center gap-2 border cursor-pointer ${adminTab === t ? "bg-[#0E1F18] text-[#A3F069] border-[#0E1F18] shadow-sm" : "bg-[#F3F6F1] text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] border-[#C9D6CC]"}`}
+                      type="button"
+                      className="px-5 py-2.5 rounded-full text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 flex items-center justify-center min-w-[110px] cursor-pointer"
+                      style={{ backgroundColor: "var(--ed-accent)", color: "var(--ed-accent-ink)" }}
+                      onClick={handleAddLink}
+                      disabled={loading || !addInput.trim()}
                     >
-                      {t === "yt" && <PlayCircle className="w-3.5 h-3.5" />}
-                      {t === "ypl" && <PlayCircle className="w-3.5 h-3.5" />}
-                      {t === "ys" && <PlayCircle className="w-3.5 h-3.5" />}
-                      {t === "lp" && <Linkedin className="w-3.5 h-3.5" />}
-                      {t === "tw" && <Twitter className="w-3.5 h-3.5" />}
-                      {t === "ig" && <Instagram className="w-3.5 h-3.5" />}
-                      {t === "igp" && <Instagram className="w-3.5 h-3.5" />}
-                      {t === "th" && <span className="w-3.5 h-3.5 flex items-center justify-center font-bold text-sm leading-none">@</span>}
-                      {t === "blog" && <FileText className="w-3.5 h-3.5" />}
-                      {t === "email" && <Mail className="w-3.5 h-3.5" />}
-                      {t === "git" && <Github className="w-3.5 h-3.5" />}
-                      {t === "yt" ? "YouTube" : t === "ypl" ? "Playlists" : t === "ys" ? "Shorts" : t === "lp" ? "LinkedIn Post" : t === "tw" ? "Twitter/X" : t === "ig" ? "Instagram Reels" : t === "igp" ? "Instagram Posts" : t === "th" ? "Threads" : t === "blog" ? "Blogs" : t === "email" ? "Job Contacts" : t === "git" ? "GitHub" : t === "web" ? "Websites" : t === "lab" ? "Labs" : ""}
+                      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Add Link"}
                     </button>
-                  ))}
+                  </div>
                 </div>
-              </div>
 
-              {/* Quick Paste Link Box */}
-              <div className="bg-[#F3F6F1] border border-[#C9D6CC] rounded-2xl p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-semibold text-[#0E1F18] flex items-center gap-2">
-                    <LinkIcon className="w-4 h-4 text-[#0B6B4A]" />
-                    Paste URL or Link
-                  </span>
-                  <span className="text-xs text-[#46594F]">Auto-detects metadata</span>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <input
-                    className="flex-1 bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-3 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A] transition-all"
-                    placeholder={`Paste ${adminTab === "yt" ? "YouTube" : adminTab === "ypl" ? "Playlist" : adminTab === "ys" ? "Short" : adminTab === "blog" ? "Blog" : adminTab === "lp" ? "LinkedIn Post" : adminTab === "li" ? "LinkedIn Profile" : adminTab === "tw" ? "Twitter/X" : adminTab === "git" ? "GitHub Repo" : adminTab === "ig" ? "Instagram Reels" : adminTab === "igp" ? "Instagram Post" : adminTab === "th" ? "Threads" : adminTab === "web" ? "Website" : adminTab === "lab" ? "Lab/Course" : "Link"} URL...`}
-                    value={addInput}
-                    onChange={(e) => setAddInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") handleAddLink();
-                    }}
-                  />
-                  <button
-                    className="px-5 py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold rounded-xl text-sm transition-all disabled:opacity-50 flex items-center justify-center min-w-[110px] cursor-pointer shadow-sm"
-                    onClick={handleAddLink}
-                    disabled={loading || !addInput.trim()}
+                {adminTab === "blog" && (
+                  <div
+                    className="rounded-2xl border p-5 space-y-3"
+                    style={{ backgroundColor: "var(--ed-tray)", borderColor: "var(--ed-line)" }}
                   >
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Add Link"}
-                  </button>
-                </div>
-              </div>
-
-              {/* Manual Blog Entry if Blog Selected */}
-              {adminTab === "blog" && (
-                <div className="bg-[#F3F6F1] border border-[#C9D6CC] rounded-2xl p-5 space-y-3">
-                  <h3 className="text-sm font-semibold text-[#0E1F18]">Manual Blog Details</h3>
-                  <input
-                    className="w-full bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
-                    placeholder="Blog Title *"
-                    value={manualBlog.title}
-                    onChange={(e) => setManualBlog({ ...manualBlog, title: e.target.value })}
-                  />
-                  <div className="flex gap-2">
+                    <h3 className="text-sm font-semibold" style={{ color: "var(--ed-ink)" }}>Manual Blog Details</h3>
                     <input
-                      className="flex-1 bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
-                      placeholder="Blog URL *"
-                      value={manualBlog.url}
-                      onChange={(e) => setManualBlog({ ...manualBlog, url: e.target.value })}
+                      className="w-full rounded-xl border px-4 py-2.5 text-sm outline-none"
+                      style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                      placeholder="Blog Title *"
+                      value={manualBlog.title}
+                      onChange={(e) => setManualBlog({ ...manualBlog, title: e.target.value })}
                     />
-                    <button
-                      onClick={handleFetchBlogDetails}
-                      disabled={!manualBlog.url || loading}
-                      className="px-3 py-2.5 bg-[#E4ECE5] hover:bg-[#C9D6CC]/70 border border-[#C9D6CC] rounded-xl text-xs font-semibold text-[#0E1F18] transition-colors"
-                    >
-                      Fetch Auto
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input
-                      className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
-                      placeholder="Platform (Medium, Dev.to...)"
-                      value={manualBlog.platform}
-                      onChange={(e) => setManualBlog({ ...manualBlog, platform: e.target.value })}
-                    />
-                    <input
-                      className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
-                      placeholder="Thumbnail URL (Optional)"
-                      value={manualBlog.thumbnail}
-                      onChange={(e) => setManualBlog({ ...manualBlog, thumbnail: e.target.value })}
-                    />
-                  </div>
-                  <textarea
-                    className="w-full bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A] h-20 resize-none"
-                    placeholder="Short Description..."
-                    value={manualBlog.description}
-                    onChange={(e) => setManualBlog({ ...manualBlog, description: e.target.value })}
-                  />
-                  <button
-                    onClick={handleManualBlogSubmit}
-                    disabled={!manualBlog.title || !manualBlog.url || loading}
-                    className="w-full py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold rounded-xl text-sm transition-all duration-300 disabled:opacity-50"
-                  >
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Blog"}
-                  </button>
-                </div>
-              )}
-
-              {/* Contact Entry if Email or HR Email Selected */}
-              {(adminTab === "email" ) && (
-                <div className="bg-[#F3F6F1] border border-[#C9D6CC] rounded-2xl p-5 space-y-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-sm font-semibold text-[#0E1F18]">Add "Job Contact"</h3>
-                    <button
-                      onClick={() => setIsBulkEmail(!isBulkEmail)}
-                      className="text-xs bg-[#E4ECE5] hover:bg-[#C9D6CC]/70 text-[#0E1F18] font-semibold px-3 py-1 rounded-full transition-colors border border-[#C9D6CC]"
-                    >
-                      {isBulkEmail ? "Single Mode" : "Bulk Mode"}
-                    </button>
-                  </div>
-
-                  {isBulkEmail ? (
-                    <div className="space-y-3">
-                      <select
-                        className="w-full bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] focus:outline-none focus:border-[#0B6B4A]"
-                        value={bulkRole}
-                        onChange={(e) => setBulkRole(e.target.value)}
-                      >
-                        <option value="">Select Category / Role (Optional)</option>
-                        {JOB_ROLES.map((r) => (
-                          <option key={r} value={r}>{r}</option>
-                        ))}
-                      </select>
-                      <textarea
-                        className="w-full bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A] h-28 resize-none font-mono text-xs"
-                        placeholder={`Paste emails...\ncompany@email.com\nCompany Name, company@email.com`}
-                        value={bulkEmailText}
-                        onChange={(e) => setBulkEmailText(e.target.value)}
+                    <div className="flex gap-2">
+                      <input
+                        className="flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none"
+                        style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                        placeholder="Blog URL *"
+                        value={manualBlog.url}
+                        onChange={(e) => setManualBlog({ ...manualBlog, url: e.target.value })}
                       />
                       <button
-                        onClick={handleBulkEmailSubmit}
-                        disabled={!bulkEmailText.trim() || loading}
-                        className="w-full py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold rounded-xl text-sm transition-all"
+                        type="button"
+                        onClick={handleFetchBlogDetails}
+                        disabled={!manualBlog.url || loading}
+                        className="px-4 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer"
+                        style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line-strong)", color: "var(--ed-ink)" }}
                       >
-                        {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Bulk Contacts"}
+                        Fetch Auto
                       </button>
                     </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input
-                          className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
-                          placeholder="Company *"
-                          value={manualEmail.company}
-                          onChange={(e) => setManualEmail({ ...manualEmail, company: e.target.value })}
-                        />
-                        <input
-                          className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
-                          placeholder="Email Address *"
-                          value={manualEmail.email}
-                          onChange={(e) => setManualEmail({ ...manualEmail, email: e.target.value })}
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        className="rounded-xl border px-4 py-2.5 text-sm outline-none"
+                        style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                        placeholder="Platform (Medium, Dev.to...)"
+                        value={manualBlog.platform}
+                        onChange={(e) => setManualBlog({ ...manualBlog, platform: e.target.value })}
+                      />
+                      <input
+                        className="rounded-xl border px-4 py-2.5 text-sm outline-none"
+                        style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                        placeholder="Thumbnail URL (Optional)"
+                        value={manualBlog.thumbnail}
+                        onChange={(e) => setManualBlog({ ...manualBlog, thumbnail: e.target.value })}
+                      />
+                    </div>
+                    <textarea
+                      className="w-full rounded-xl border px-4 py-2.5 text-sm outline-none h-20 resize-none"
+                      style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                      placeholder="Short Description..."
+                      value={manualBlog.description}
+                      onChange={(e) => setManualBlog({ ...manualBlog, description: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleManualBlogSubmit}
+                      disabled={!manualBlog.title || !manualBlog.url || loading}
+                      className="w-full py-2.5 rounded-full text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                      style={{ backgroundColor: "var(--ed-accent)", color: "var(--ed-accent-ink)" }}
+                    >
+                      {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Blog"}
+                    </button>
+                  </div>
+                )}
+
+                {adminTab === "email" && (
+                  <div
+                    className="rounded-2xl border p-5 space-y-3"
+                    style={{ backgroundColor: "var(--ed-tray)", borderColor: "var(--ed-line)" }}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-sm font-semibold" style={{ color: "var(--ed-ink)" }}>Add Hiring Contact</h3>
+                      <button
+                        type="button"
+                        onClick={() => setIsBulkEmail(!isBulkEmail)}
+                        className="text-xs px-3 py-1 rounded-full border font-medium cursor-pointer"
+                        style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line-strong)", color: "var(--ed-ink)" }}
+                      >
+                        {isBulkEmail ? "Single Mode" : "Bulk Mode"}
+                      </button>
+                    </div>
+
+                    {isBulkEmail ? (
+                      <div className="space-y-3">
                         <select
-                          className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] focus:outline-none focus:border-[#0B6B4A]"
-                          value={manualEmail.role}
-                          onChange={(e) => setManualEmail({ ...manualEmail, role: e.target.value })}
+                          className="w-full rounded-xl border px-4 py-2.5 text-sm outline-none"
+                          style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                          value={bulkRole}
+                          onChange={(e) => setBulkRole(e.target.value)}
                         >
-                          <option value="">Role / Category</option>
+                          <option value="">Select Category / Role (Optional)</option>
                           {JOB_ROLES.map((r) => (
                             <option key={r} value={r}>{r}</option>
                           ))}
                         </select>
-                        <input
-                          className="bg-[#FFFFFF] border border-[#C9D6CC] rounded-xl px-4 py-2.5 text-sm text-[#0E1F18] placeholder-[#46594F]/60 focus:outline-none focus:border-[#0B6B4A]"
-                          placeholder="Notes (Optional)"
-                          value={manualEmail.notes}
-                          onChange={(e) => setManualEmail({ ...manualEmail, notes: e.target.value })}
+                        <textarea
+                          className="w-full rounded-xl border px-4 py-2.5 outline-none h-28 resize-none font-mono text-xs"
+                          style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                          placeholder={`Paste emails...\ncompany@email.com\nCompany Name, company@email.com`}
+                          value={bulkEmailText}
+                          onChange={(e) => setBulkEmailText(e.target.value)}
                         />
+                        <button
+                          type="button"
+                          onClick={handleBulkEmailSubmit}
+                          disabled={!bulkEmailText.trim() || loading}
+                          className="w-full py-2.5 rounded-full text-sm font-semibold cursor-pointer"
+                          style={{ backgroundColor: "var(--ed-accent)", color: "var(--ed-accent-ink)" }}
+                        >
+                          {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Bulk Contacts"}
+                        </button>
                       </div>
-                      <button
-                        onClick={handleManualEmailSubmit}
-                        disabled={!manualEmail.company || !manualEmail.email || loading}
-                        className="w-full py-2.5 bg-[#A3F069] hover:bg-[#93e458] text-[#0E1F18] font-bold rounded-xl text-sm transition-all"
-                      >
-                        {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Contact"}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <input
+                            className="rounded-xl border px-4 py-2.5 text-sm outline-none"
+                            style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                            placeholder="Company *"
+                            value={manualEmail.company}
+                            onChange={(e) => setManualEmail({ ...manualEmail, company: e.target.value })}
+                          />
+                          <input
+                            className="rounded-xl border px-4 py-2.5 text-sm outline-none"
+                            style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                            placeholder="Email Address *"
+                            value={manualEmail.email}
+                            onChange={(e) => setManualEmail({ ...manualEmail, email: e.target.value })}
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <select
+                            className="rounded-xl border px-4 py-2.5 text-sm outline-none"
+                            style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                            value={manualEmail.role}
+                            onChange={(e) => setManualEmail({ ...manualEmail, role: e.target.value })}
+                          >
+                            <option value="">Role / Category</option>
+                            {JOB_ROLES.map((r) => (
+                              <option key={r} value={r}>{r}</option>
+                            ))}
+                          </select>
+                          <input
+                            className="rounded-xl border px-4 py-2.5 text-sm outline-none"
+                            style={{ backgroundColor: "var(--ed-surface)", borderColor: "var(--ed-line)", color: "var(--ed-ink)" }}
+                            placeholder="Notes (Optional)"
+                            value={manualEmail.notes}
+                            onChange={(e) => setManualEmail({ ...manualEmail, notes: e.target.value })}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleManualEmailSubmit}
+                          disabled={!manualEmail.company || !manualEmail.email || loading}
+                          className="w-full py-2.5 rounded-full text-sm font-semibold cursor-pointer"
+                          style={{ backgroundColor: "var(--ed-accent)", color: "var(--ed-accent-ink)" }}
+                        >
+                          {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Contact"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
 
-            {/* Footer */}
-            <div className="pt-4 border-t border-[#C9D6CC] flex items-center justify-between text-xs text-[#46594F] shrink-0">
-              <button
-                onClick={() => {
-                  setShowAdminModal(false);
-                  setView("admin");
-                }}
-                className="text-[#0B6B4A] hover:underline font-semibold flex items-center gap-1.5"
+              {/* Footer */}
+              <div
+                className="pt-4 border-t flex items-center justify-between text-xs shrink-0"
+                style={{ borderColor: "var(--ed-line)", color: "var(--ed-muted)" }}
               >
-                <Settings className="w-3.5 h-3.5" />
-                Open Full Admin Dashboard
-              </button>
-              <button
-                onClick={() => setShowAdminModal(false)}
-                className="px-4 py-2 bg-[#E4ECE5] hover:bg-[#C9D6CC]/70 text-[#0E1F18] rounded-xl transition-colors font-semibold text-xs border border-[#C9D6CC]"
-              >
-                Done
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAdminModal(false);
+                    setView("admin");
+                  }}
+                  className="hover:opacity-100 opacity-80 font-medium flex items-center gap-1.5 cursor-pointer"
+                  style={{ color: "var(--ed-ink)" }}
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  Open Full Admin Console
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAdminModal(false)}
+                  className="px-4 py-2 rounded-full border font-medium text-xs cursor-pointer"
+                  style={{ borderColor: "var(--ed-line)", backgroundColor: "var(--ed-tray)", color: "var(--ed-ink)" }}
+                >
+                  Done
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -3004,31 +3364,39 @@ function MainApp() {
 
       {/* Toast */}
       <div
-        className={`fixed bottom-6 right-6 bg-[#0E1F18] border ${toastMsg?.err ? "border-red-500/40 shadow-lg" : "border-[#0B6B4A] shadow-lg"} rounded-xl px-5 py-3 text-sm font-semibold flex items-center gap-3 transition-all duration-300 z-[999] ${toastMsg ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-4 scale-95 pointer-events-none"}`}
+        className={`fixed bottom-6 right-6 rounded-full border px-5 py-3 text-xs font-medium flex items-center gap-2.5 transition-all duration-300 z-[999] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.6)] ${toastMsg ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-4 scale-95 pointer-events-none"}`}
+        style={{
+          backgroundColor: "var(--ed-surface)",
+          borderColor: toastMsg?.err ? "#f43f5e" : "var(--ed-line-strong)",
+          color: "var(--ed-ink)",
+        }}
       >
-        <div
-          className={`w-5 h-5 rounded-full flex items-center justify-center ${toastMsg?.err ? "bg-red-500" : "bg-[#A3F069]"}`}
+        <span
+          className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+          style={{
+            backgroundColor: toastMsg?.err ? "#f43f5e" : "var(--ed-accent)",
+            color: toastMsg?.err ? "#ffffff" : "var(--ed-accent-ink)",
+          }}
         >
           {toastMsg?.err ? (
-            <X className="w-3 h-3 text-white" />
+            <X className="w-3 h-3" />
           ) : (
-            <Check className="w-3 h-3 text-[#0E1F18]" />
+            <Check className="w-3 h-3" />
           )}
-        </div>
-        <span className={toastMsg?.err ? "text-red-300" : "text-[#F3F6F1]"}>{toastMsg?.msg}</span>
+        </span>
+        <span>{toastMsg?.msg}</span>
       </div>
 
       {/* Global Email-ID-Only Access Modal */}
       <EmailAccessModal />
 
-      {/* Custom Keyframes for Animations */}
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(20px); }
+          from { opacity: 0; transform: translateY(16px); }
           to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in-up {
-          animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          animation: fadeInUp 0.55s cubic-bezier(0.32, 0.72, 0, 1) forwards;
           opacity: 0;
         }
       `}} />

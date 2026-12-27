@@ -8,6 +8,7 @@ A full-stack Progressive Web App (PWA) for curating, categorizing, searching, an
 
 | Document | Purpose |
 | --- | --- |
+| [DESIGN.md](./DESIGN.md) | Unified Obsidian × Alabaster design tokens, typography, components, and Home/Feed parity |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | System diagram, layer responsibilities, routing, data model, caching, and design system |
 | [APIS.md](./APIS.md) | Express API endpoints, query params, response payloads, error codes, and frontend callers |
 | [WORKFLOWS.md](./WORKFLOWS.md) | End-to-end flows for link ingestion, sync, email access, Reels feed, admin, and exports |

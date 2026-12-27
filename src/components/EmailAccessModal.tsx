@@ -1,13 +1,19 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Mail, ArrowRight, X, ArrowLeft } from "lucide-react";
+import { Mail, ArrowUpRight, X, ArrowLeft } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { LogoIcon } from "./LogoIcon";
 
 interface EmailAccessModalProps {
   mode?: "modal" | "gate";
   onBackHome?: () => void;
   title?: string;
   subtitle?: string;
+}
+
+function getSavedTheme(): "light" | "dark" {
+  if (typeof window === "undefined") return "dark";
+  const saved = localStorage.getItem("landing_theme");
+  if (saved === "light" || saved === "dark") return saved;
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
 export const EmailAccessModal: React.FC<EmailAccessModalProps> = ({
@@ -27,6 +33,7 @@ export const EmailAccessModal: React.FC<EmailAccessModalProps> = ({
   const [emailInput, setEmailInput] = useState(currentEmail || "");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [theme] = useState<"light" | "dark">(getSavedTheme);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isVisible = mode === "gate" ? true : isEmailModalOpen;
@@ -64,121 +71,180 @@ export const EmailAccessModal: React.FC<EmailAccessModalProps> = ({
   const heading =
     title ||
     (currentEmail && mode === "modal"
-      ? "Change your Email ID"
-      : "Enter your Email ID");
+      ? "Update your email."
+      : "Enter the archive.");
 
   const description =
     subtitle ||
     emailModalMessage ||
-    "No password or sign-up needed. Just enter your email ID to access the full DevOps Store library and save your progress.";
+    "No password or verification code required. Use your email to open the library and keep your bookmarks organized.";
 
   const card = (
     <div
-      className="w-full max-w-md rounded-2xl border border-[#C9D6CC] bg-[#FFFFFF] p-7 sm:p-8 shadow-xl relative"
+      className="ed-bezel-shell w-full max-w-md shadow-[0_40px_100px_-30px_rgba(0,0,0,0.55)]"
       onClick={(e) => e.stopPropagation()}
     >
-      {mode === "modal" && (
-        <button
-          type="button"
-          onClick={closeEmailModal}
-          aria-label="Close email dialog"
-          className="absolute top-4 right-4 p-2 rounded-lg text-[#46594F] hover:text-[#0E1F18] hover:bg-[#E4ECE5] transition-colors cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      )}
-
-      <div className="flex items-center gap-3 mb-6">
-        <div>
-          <div className="font-display font-bold text-lg text-[#0E1F18] leading-tight">
-            DevOps <span className="text-[#0B6B4A]">Store</span>
-          </div>
-          <div className="text-[11px] text-[#46594F]">Instant Email Access</div>
-        </div>
-      </div>
-
-      <h2 className="text-xl sm:text-2xl font-bold text-[#0E1F18] tracking-tight">
-        {heading}
-      </h2>
-      <p className="mt-2 text-xs sm:text-sm text-[#46594F] leading-relaxed">
-        {description}
-      </p>
-
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-        <div>
-          <label
-            htmlFor="devops-email-input"
-            className="block text-xs font-semibold text-[#0E1F18] mb-1.5"
-          >
-            Email ID
-          </label>
-          <div className="relative">
-            <Mail className="w-4 h-4 text-[#46594F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              ref={inputRef}
-              id="devops-email-input"
-              type="email"
-              name="email"
-              autoComplete="email"
-              maxLength={254}
-              required
-              value={emailInput}
-              onChange={(e) => {
-                setEmailInput(e.target.value);
-                if (error) setError(null);
-              }}
-              placeholder="you@company.com"
-              className="w-full rounded-xl bg-[#F3F6F1] border border-[#C9D6CC] pl-10 pr-4 py-3 text-sm text-[#0E1F18] placeholder-[#46594F]/70 focus:outline-none focus:border-[#0B6B4A] focus:ring-2 focus:ring-[#0B6B4A]/20 transition-all"
-            />
-          </div>
-          {error && (
-            <p className="mt-2 text-xs text-red-700 font-medium" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#A3F069] hover:bg-[#93e358] disabled:opacity-60 text-[#0E1F18] font-bold text-sm border border-[#0B6B4A]/20 shadow-sm transition-all cursor-pointer"
-        >
-          <span>{submitting ? "Continuing..." : "Continue with Email"}</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </form>
-
-      <p className="mt-4 text-center text-[11px] text-[#46594F]">
-        Email ID only — no passwords, verification codes, or third-party logins.
-      </p>
-
-      {mode === "gate" && onBackHome && (
-        <div className="mt-5 pt-4 border-t border-[#E4ECE5] text-center">
+      <div className="ed-bezel-core relative p-7 sm:p-9">
+        {mode === "modal" && (
           <button
             type="button"
-            onClick={onBackHome}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#46594F] hover:text-[#0B6B4A] transition-colors cursor-pointer"
+            onClick={closeEmailModal}
+            aria-label="Close email dialog"
+            className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer"
+            style={{
+              borderColor: "var(--ed-line)",
+              color: "var(--ed-muted)",
+              backgroundColor: "var(--ed-tray)",
+            }}
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Home</span>
+            <X className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
           </button>
+        )}
+
+        <div className="mb-7 flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: "var(--ed-signal)" }}
+          />
+          <span className="text-sm font-semibold tracking-[-0.02em]" style={{ color: "var(--ed-ink)" }}>
+            DevOps Store
+          </span>
+          <span
+            className="font-mono text-[10px] uppercase tracking-[0.18em]"
+            style={{ color: "var(--ed-muted)" }}
+          >
+            · Access
+          </span>
         </div>
-      )}
+
+        <h2
+          className="text-3xl font-semibold tracking-[-0.035em] leading-[1.08]"
+          style={{ color: "var(--ed-ink)" }}
+        >
+          {heading}
+        </h2>
+        <p
+          className="mt-3 text-sm leading-relaxed"
+          style={{ color: "var(--ed-muted)" }}
+        >
+          {description}
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
+          <div>
+            <label
+              htmlFor="devops-email-input"
+              className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em]"
+              style={{ color: "var(--ed-muted)" }}
+            >
+              Email ID
+            </label>
+            <div className="relative">
+              <Mail
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2"
+                style={{ color: "var(--ed-muted)" }}
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              <input
+                ref={inputRef}
+                id="devops-email-input"
+                type="email"
+                name="email"
+                autoComplete="email"
+                maxLength={254}
+                required
+                value={emailInput}
+                onChange={(e) => {
+                  setEmailInput(e.target.value);
+                  if (error) setError(null);
+                }}
+                placeholder="you@domain.com"
+                className="w-full rounded-2xl border py-3 pl-11 pr-4 text-sm outline-none transition-colors"
+                style={{
+                  backgroundColor: "var(--ed-tray)",
+                  borderColor: error ? "#e11d48" : "var(--ed-line)",
+                  color: "var(--ed-ink)",
+                }}
+              />
+            </div>
+            {error && (
+              <p className="mt-2 text-xs font-medium text-rose-500" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="ed-pill-cta w-full justify-between cursor-pointer disabled:opacity-60"
+          >
+            <span>{submitting ? "Opening library..." : "Continue with Email"}</span>
+            <span className="ed-pill-cta-icon" aria-hidden="true">
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
+            </span>
+          </button>
+        </form>
+
+        <p
+          className="mt-5 text-center font-mono text-[10px] uppercase tracking-[0.14em]"
+          style={{ color: "var(--ed-muted)" }}
+        >
+          No passwords · Instant local workspace
+        </p>
+
+        {mode === "gate" && onBackHome && (
+          <div
+            className="mt-6 border-t pt-4 text-center"
+            style={{ borderColor: "var(--ed-line)" }}
+          >
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="inline-flex items-center gap-1.5 text-xs font-medium opacity-70 transition-opacity hover:opacity-100 cursor-pointer"
+              style={{ color: "var(--ed-ink)" }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+              <span>Back to Home</span>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 
   if (mode === "gate") {
     return (
-      <div className="min-h-screen bg-[#F3F6F1] text-[#0E1F18] flex items-center justify-center p-6 relative overflow-hidden font-sans">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(163,240,105,0.22),transparent_55%)] pointer-events-none" />
-        <div className="relative z-10 w-full flex justify-center">{card}</div>
+      <div
+        data-theme={theme}
+        className="ed-root relative flex min-h-[100dvh] items-center justify-center overflow-hidden p-6 font-sans"
+        style={{ backgroundColor: "var(--ed-bg)", color: "var(--ed-ink)" }}
+      >
+        <div className="ed-grain" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[55vh] opacity-25 blur-3xl"
+          style={{
+            background:
+              "radial-gradient(ellipse 55% 45% at 50% 0%, rgba(94,234,212,0.3), transparent 70%)",
+          }}
+        />
+        <div className="relative z-10 flex w-full justify-center">{card}</div>
       </div>
     );
   }
 
   return (
     <div
-      className="fixed inset-0 z-[1000] bg-[#0E1F18]/65 backdrop-blur-sm flex items-center justify-center p-4"
+      data-theme={theme}
+      className="ed-root fixed inset-0 z-[1000] flex items-center justify-center p-4"
+      style={{
+        backgroundColor: "rgba(0, 0, 0, 0.65)",
+        backdropFilter: "blur(12px)",
+        WebkitBackdropFilter: "blur(12px)",
+      }}
       onClick={closeEmailModal}
       role="dialog"
       aria-modal="true"
