@@ -73,7 +73,7 @@ The repo includes:
 ## Firebase & Firestore Deployment
 
 1. Ensure the Firestore database ID matches `firebase-applet-config.json` (`firestoreDatabaseId`).
-2. Before going live publicly, tighten [firestore.rules](./firestore.rules) (see [SECURITY.md](./SECURITY.md)) and deploy rules via Firebase CLI:
+2. Before going live publicly, tighten [firestore.rules](../firestore.rules) (see [SECURITY.md](./SECURITY.md)) and deploy rules via Firebase CLI:
    ```bash
    npx firebase-tools deploy --only firestore:rules
    ```

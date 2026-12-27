@@ -57,7 +57,7 @@ Thanks for contributing to **DevOps Store (Central Hub)**! This guide covers loc
 
 ## Repository Hygiene
 
-- The root directory currently contains ~159 leftover one-off scripts (`patch_*.cjs`, `fix_*.cjs`, `add*.ts`, `update*.js`, `test*.ts`, etc.). Do not add new one-off patch scripts to the repo root—edit source files directly.
+- Historical one-off scripts are organized under `scripts/archive-patches/` and `scripts/debug/` (see [scripts/README.md](../scripts/README.md)). Do not add new one-off patch scripts to the repo root—edit source files directly.
 - If cleaning up legacy files (`src/posthog.ts`, `src/contexts/AuthContext.tsx`, `src/utils/authShadow.ts`, or root scripts), do so in a dedicated `chore:` PR with a full `npm run build` check.
 - `package-lock.json` is tracked; avoid mixing `bun.lock` and `package-lock.json` changes unintentionally in the same PR.
 

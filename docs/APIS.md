@@ -1,6 +1,6 @@
 # API Reference
 
-All backend HTTP endpoints are defined in [server.ts](./server.ts) and served from the Express server (default: `http://localhost:3000`). Responses share an in-memory cache (15-minute TTL, max 300 entries, FIFO eviction).
+All backend HTTP endpoints are defined in [server.ts](../server.ts) and served from the Express server (default: `http://localhost:3000`). Responses share an in-memory cache (15-minute TTL, max 300 entries, FIFO eviction).
 
 > **Deployment Note:** Because `vercel.json` rewrites all routes to `/index.html`, these endpoints only work when `server.ts` is running (locally or on a Node host) or if ported to serverless functions.
 
