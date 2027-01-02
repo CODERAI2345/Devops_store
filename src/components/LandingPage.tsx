@@ -8,10 +8,10 @@ import { StudioRunbook } from "./landing/StudioRunbook";
 import { CosmicParallaxBg } from "./ui/parallax-cosmic-background";
 
 const HERO_ITALIC_PHRASES = [
-  "quiet place.",
-  "clear lens.",
-  "fast flow.",
-  "single archive.",
+  "in one place.",
+  "for engineers.",
+  "without the noise.",
+  "ready to deploy.",
 ];
 
 export function WordScrollFade({
@@ -212,9 +212,9 @@ export default function LandingPage({
                   fontSize: "clamp(2.9rem, 8.2vw, 7.2rem)",
                 }}
               >
-                <span className="block">Every cloud artifact.</span>
+                <span className="block">Resource Hub.</span>
                 <span className="mt-1 block text-white">
-                  In one <WordScrollFade words={HERO_ITALIC_PHRASES} />
+                  All DevOps resources <WordScrollFade words={HERO_ITALIC_PHRASES} />
                 </span>
               </motion.h1>
 
@@ -224,7 +224,7 @@ export default function LandingPage({
                 transition={{ duration: 0.75, delay: 0.18, ease: [0.32, 0.72, 0, 1] }}
                 className="mt-8 max-w-lg text-base sm:text-lg leading-relaxed text-zinc-300"
               >
-                Curated courses, GitHub IaC, hands-on labs, threads, and hiring leads — edited with restraint for engineers who build.
+                All DevOps resources in one place — curated courses, GitHub IaC, hands-on labs, threads, and hiring leads for engineers who build.
               </motion.p>
 
               <motion.div
